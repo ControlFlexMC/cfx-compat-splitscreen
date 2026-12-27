@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.ifels.cfx.unfocused.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "cfx_compat_unfocused.refmap.json",
+  "plugin": "com.ifels.cfx.unfocused.UnfocusedMixinPlugin",
+  "client": [
+    "immersiveaircraft.AircraftInputFocusMixin",
+    "immersiveaircraft.MouseFlightFocusMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
