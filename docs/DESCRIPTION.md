@@ -1,4 +1,4 @@
-# cfx-compat-splitscreen
+# Control Flex × Split Screen
 
 A compatibility add-on for [ControlFlex](https://www.curseforge.com/minecraft/mc-mods/control-flex) that keeps modded inputs working when the window is unfocused.
 
