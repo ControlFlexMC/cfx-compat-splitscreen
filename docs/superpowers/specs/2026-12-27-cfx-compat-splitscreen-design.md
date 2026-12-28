@@ -53,26 +53,44 @@
 |---|---|
 | `SplitscreenCompat` | 模组常量与启动日志 |
 | `SplitscreenCompatConfig` | 加载/创建 `config/cfx-compat-splitscreen.json`，宽松解析，畸形 JSON 回落默认；进程级缓存 |
-| `Patch` | 补丁登记表：`immersive_aircraft` 的模组 id、显示名、mixin 包前缀、资源探测路径、版本范围 `[1.6.0, 2.0.0)`；`forMixin()` 映射 mixin 类名到补丁 |
+| `Patch` | 补丁登记表：`immersive_aircraft` 的模组 id、显示名与一组 `PatchVariant`；`ownerOf(mixinClassName)` 映射 mixin 类名到具体 `Patch` + `PatchVariant` |
+| `PatchVariant` | 一个版本窗口的适配规则：mixin 子包前缀、兜底探测资源 `probeResource`、版本区间 `[min, max)`；同一 `Patch` 可挂多个互不重叠的变体 |
 | `VersionRange` | 纯数字版本解析与 `[min, max)` 比较，忽略 `+build` 与预发布后缀 |
 | `SplitscreenRule` | 纯决策逻辑：`inputActive(windowActive, patchActive, pauseOnLostFocus)` 与补丁应用决策 `evaluate(...)` |
 | `FocusCompat` | 运行时入口：读取 `Minecraft.getInstance().options.pauseOnLostFocus` 与配置，调用 `SplitscreenRule` |
 | `ModPresence` | 反射查询 Fabric/NeoForge 模组存在性与版本，资源探测兜底 |
-| `SplitscreenMixinPlugin` | 实现 `IMixinConfigPlugin`：按配置、模组存在性、版本范围决定 `shouldApplyMixin`，记录 `applying` / `skipping` 日志 |
-| `mixin.immersiveaircraft.AircraftInputFocusMixin` | `@Redirect` `AircraftInput.strength/throttle` 中的 `Minecraft.isWindowActive()` |
-| `mixin.immersiveaircraft.MouseFlightFocusMixin` | `@Redirect` `MouseFlight.tick/yawInput/pitchInput` 中的 `Minecraft.isWindowActive()` |
+| `SplitscreenMixinPlugin` | 实现 `IMixinConfigPlugin`：把 mixin 解析到 `PatchVariant`，按配置（`Patch.modId`）、模组存在性（`variant.probeResource` 兜底）、该变体版本范围决定 `shouldApplyMixin`，记录 `applying` / `skipping` 日志 |
+| `mixin.immersiveaircraft.v1.AircraftInputFocusMixin` | v1 窗口（`[1.6.0, 2.0.0)`）：`@Redirect` `AircraftInput.strength/throttle` 中的 `Minecraft.isWindowActive()` |
+| `mixin.immersiveaircraft.v1.MouseFlightFocusMixin` | v1 窗口：`@Redirect` `MouseFlight.tick/yawInput/pitchInput` 中的 `Minecraft.isWindowActive()` |
 
 ### 3.2 加载器专有
 
 - `neoforge/`：`SplitscreenNeoForge` `@Mod(dist = CLIENT)` 入口、`neoforge.mods.toml`、`pack.mcmeta`、`cfx-compat-splitscreen.neoforge.mixins.json`（无 refmap）。
 - `fabric/`：`SplitscreenFabric` `ClientModInitializer` 入口、`fabric.mod.json`；共用 `cfx-compat-splitscreen.mixins.json`（带 refmap 与插件）。
 
+### 3.3 多版本规则（PatchVariant）
+
+同一模组不同版本需要不同适配规则（方法签名变化、目标类改名、语义变化）时，在对应 `Patch` 下新增一个 `PatchVariant`：
+
+```java
+new PatchVariant("com.ifels.cfx.splitscreen.mixin.immersiveaircraft.v2.",
+                 "immersive_aircraft/client/NewAircraftInput.class",
+                 "2.0.0", "3.0.0")
+```
+
+- mixin 放进对应的 `...mixin.<mod>.vN.` 子包并登记到两份 mixin 配置；
+- `probeResource` 按该版本窗口填写（目标类改名时用新类路径，或该版本稳定的资源），只作为加载器 API 不可用时的兜底存在性探测；
+- 配置开关仍按 `Patch.modId()`（一个模组一个开关，控制它所有变体）；
+- 版本窗口互不重叠；同一时刻只有一个变体的 mixin 会匹配当前安装版本；
+- mixin 仍用 `@Pseudo` + `require = 0`，窗口内但目标方法再变化时只降级不崩溃。
+
 ## 4. 运行流程
 
 1. 启动时 Mixin 加载配置，调用 `SplitscreenMixinPlugin.onLoad`，读取/创建配置文件并打印摘要。
 2. Mixin 为每个 mixin 类调用 `shouldApplyMixin`：
    - 非补丁包内的 mixin 直接放行；
-   - 补丁：配置开关 → 模组存在性 → 版本范围，任一不满足返回 `false` 并写明原因。
+   - 先由 mixin 子包前缀定位到 `Patch` + `PatchVariant`；
+   - 配置开关（按 `Patch.modId`）→ 模组存在性（加载器 API 优先，`variant.probeResource` 兜底）→ 该 variant 的版本范围，任一不满足返回 `false` 并写明原因。
 3. 目标类（IA 的 `AircraftInput` / `MouseFlight`）实际加载时应用 `@Redirect`。
 4. IA 每 tick 调用 `AircraftInput.strength/throttle` 或 `MouseFlight` 输入方法时，`isWindowActive()` 被替换为 `FocusCompat.inputActiveFor(patch, realValue)`：
    - 真实聚焦 → 返回 `true`，行为与原来一致；
@@ -83,8 +101,8 @@
 
 ### 单元测试（common/src/test，两个子项目均运行）
 
-- `SplitscreenRuleTest`：聚焦恒真；失焦仅在补丁开 + 暂停关时为真；补丁决策（禁用/缺失/版本不符/支持/版本未知）。
-- `VersionRangeTest`：边界、`+1.21.1` 后缀、`v` 前缀、畸形串、IA 补丁范围、mixin→补丁映射。
+- `SplitscreenRuleTest`：聚焦恒真；失焦仅在补丁开 + 暂停关时为真；变体决策（禁用/缺失/版本不符/支持/版本未知）；同一模组 v1/v2 变体分别覆盖不同版本窗口。
+- `VersionRangeTest`：边界、`+1.21.1` 后缀、`v` 前缀、畸形串、IA 补丁范围、`PatchVariant` 自带窗口与 probeResource、mixin→`Patch`+`PatchVariant` 映射。
 - `SplitscreenCompatConfigTest`：默认值、全局/单模组关闭、未知键与畸形 JSON 回落、JSON 往返、缺失文件自动生成。
 
 ### 端到端（真实实例）
@@ -104,6 +122,6 @@
 
 - 仅修补已登记模组；`isWindowActive()` 语义不变。
 - IA 自身 `KeyboardHandlerMixin`（Ctrl+数字换座）未覆盖。
-- 版本范围外直接跳过补丁（日志 WARN），需要新版本适配时更新 `Patch` 登记。
+- 版本范围外直接跳过补丁（日志 WARN）；需要新版本规则时新增 `PatchVariant`（新 mixin 子包 + 新 `probeResource` + 版本窗口），不改插件代码。
 - 配置修改与模组增删需重启生效。
 - `require = 0` 对「方法缺失」可静默跳过，但回调签名错误这类应用期异常仍可能致命（已通过真实启动验证覆盖当前版本）。

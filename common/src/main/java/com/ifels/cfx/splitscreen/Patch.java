@@ -1,47 +1,49 @@
 package com.ifels.cfx.splitscreen;
 
+import java.util.List;
+
 /**
  * Mod-level patches shipped by this add-on.
  *
- * <p>Each constant binds a target mod to the mixin package and version window that were verified
- * against its source. New patches are added here and then wired into {@link SplitscreenMixinPlugin}
- * through {@link #forMixin(String)}.</p>
+ * <p>Each constant binds a target mod to one or more {@link PatchVariant}s. A variant pairs a
+ * mixin sub-package, a fallback probe resource and the version window it was verified against,
+ * so the same mod can carry different adaptation rules for different version ranges (including
+ * renamed target classes). New patches are added here and wired into
+ * {@link SplitscreenMixinPlugin} automatically through {@link #ownerOf(String)}.</p>
  */
 public enum Patch {
 
     /**
-     * Immersive Aircraft 1.21.1 (Fabric + NeoForge, 1.6.0 &lt;= x &lt; 2.0.0).
+     * Immersive Aircraft 1.21.1 (Fabric + NeoForge).
      *
-     * <p>{@code AircraftInput.strength/throttle} and {@code MouseFlight} return early whenever
-     * {@code Minecraft.isWindowActive()} is false, before any key state is read.</p>
+     * <p>v1 window {@code 1.6.0 <= x < 2.0.0}: {@code AircraftInput.strength/throttle} and
+     * {@code MouseFlight} return early whenever {@code Minecraft.isWindowActive()} is false,
+     * before any key state is read.</p>
+     *
+     * <p>Future rules for 2.x go into a second variant with a {@code ...immersiveaircraft.v2.}
+     * mixin sub-package, its own probe resource and its own version window.</p>
      */
     IMMERSIVE_AIRCRAFT(
             "immersive_aircraft",
             "Immersive Aircraft",
-            "com.ifels.cfx.splitscreen.mixin.immersiveaircraft.",
-            "immersive_aircraft/client/AircraftInput.class",
-            "1.6.0",
-            "2.0.0");
+            List.of(new PatchVariant(
+                    "com.ifels.cfx.splitscreen.mixin.immersiveaircraft.v1.",
+                    "immersive_aircraft/client/AircraftInput.class",
+                    "1.6.0",
+                    "2.0.0")));
+
+    /** A patch plus the concrete variant that owns a mixin class. */
+    public record MixinOwner(Patch patch, PatchVariant variant) {
+    }
 
     private final String modId;
     private final String displayName;
-    private final String mixinPackagePrefix;
-    private final String probeResource;
-    private final String minVersionInclusive;
-    private final String maxVersionExclusive;
+    private final List<PatchVariant> variants;
 
-    Patch(String modId,
-          String displayName,
-          String mixinPackagePrefix,
-          String probeResource,
-          String minVersionInclusive,
-          String maxVersionExclusive) {
+    Patch(String modId, String displayName, List<PatchVariant> variants) {
         this.modId = modId;
         this.displayName = displayName;
-        this.mixinPackagePrefix = mixinPackagePrefix;
-        this.probeResource = probeResource;
-        this.minVersionInclusive = minVersionInclusive;
-        this.maxVersionExclusive = maxVersionExclusive;
+        this.variants = List.copyOf(variants);
     }
 
     /** Mod id used both in loader metadata and as the config key under {@code patches}. */
@@ -53,34 +55,43 @@ public enum Patch {
         return displayName;
     }
 
-    public String probeResource() {
-        return probeResource;
+    /** Verified version windows of this patch; ranges should be disjoint. */
+    public List<PatchVariant> variants() {
+        return variants;
     }
 
-    public String minVersionInclusive() {
-        return minVersionInclusive;
-    }
-
-    public String maxVersionExclusive() {
-        return maxVersionExclusive;
-    }
-
-    /** True when {@code version} parses and falls within {@code [min, max)}. */
+    /** True when any variant's version window contains {@code version}. */
     public boolean supportsVersion(String version) {
-        return VersionRange.contains(version, minVersionInclusive, maxVersionExclusive);
+        for (PatchVariant variant : variants) {
+            if (variant.supportsVersion(version)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Returns the variant owning {@code mixinClassName}, or {@code null} when none matches. */
+    public PatchVariant variantForMixin(String mixinClassName) {
+        for (PatchVariant variant : variants) {
+            if (variant.ownsMixin(mixinClassName)) {
+                return variant;
+            }
+        }
+        return null;
     }
 
     /**
-     * Maps a mixin class name from our config to the patch that owns it, or {@code null} when the
-     * mixin is not owned by a target-mod patch (for example an accessor).
+     * Maps a mixin class name from our config to its owning patch and variant, or {@code null}
+     * when the mixin does not belong to a target-mod patch (for example an accessor).
      */
-    public static Patch forMixin(String mixinClassName) {
+    public static MixinOwner ownerOf(String mixinClassName) {
         if (mixinClassName == null) {
             return null;
         }
         for (Patch patch : values()) {
-            if (mixinClassName.startsWith(patch.mixinPackagePrefix)) {
-                return patch;
+            PatchVariant variant = patch.variantForMixin(mixinClassName);
+            if (variant != null) {
+                return new MixinOwner(patch, variant);
             }
         }
         return null;

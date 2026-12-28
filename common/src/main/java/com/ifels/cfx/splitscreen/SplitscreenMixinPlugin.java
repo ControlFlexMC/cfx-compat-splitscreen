@@ -10,18 +10,19 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Conditionally applies each mod patch.
+ * Conditionally applies each mod patch variant.
  *
  * <p>Mixin decisions are taken when the target classes load, so they cannot live in a mod entry
- * point. For every mixin in our config that belongs to a {@link Patch}, this plugin checks:</p>
+ * point. For every mixin in our config that belongs to a {@link PatchVariant}, this plugin
+ * checks:</p>
  * <ol>
  *   <li>the patch is enabled in {@code config/cfx-compat-splitscreen.json} (global and per-mod);</li>
- *   <li>the target mod is installed (Fabric/NeoForge lookup, resource fallback);</li>
- *   <li>its version is inside the range the patch was verified against.</li>
+ *   <li>the target mod is installed (Fabric/NeoForge lookup, variant resource fallback);</li>
+ *   <li>the installed version is inside the variant's verified window.</li>
  * </ol>
  *
  * <p>Every decision is logged once at startup so a support log immediately shows whether a patch
- * actually applied.</p>
+ * variant actually applied.</p>
  */
 public final class SplitscreenMixinPlugin implements IMixinConfigPlugin {
 
@@ -41,16 +42,18 @@ public final class SplitscreenMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        Patch patch = Patch.forMixin(mixinClassName);
-        if (patch == null) {
+        Patch.MixinOwner owner = Patch.ownerOf(mixinClassName);
+        if (owner == null) {
             return true;
         }
+        Patch patch = owner.patch();
+        PatchVariant variant = owner.variant();
         String mixinName = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
         SplitscreenCompatConfig config = SplitscreenCompatConfig.get();
         boolean enabledByConfig = config.isPatchEnabled(patch);
-        ModPresence.Info info = ModPresence.lookup(patch.modId(), patch.probeResource());
+        ModPresence.Info info = ModPresence.lookup(patch.modId(), variant.probeResource());
         SplitscreenRule.Decision decision =
-                SplitscreenRule.evaluate(enabledByConfig, info.present(), info.version(), patch);
+                SplitscreenRule.evaluate(enabledByConfig, info.present(), info.version(), variant);
 
         switch (decision) {
             case APPLY -> {
@@ -69,7 +72,7 @@ public final class SplitscreenMixinPlugin implements IMixinConfigPlugin {
             case SKIP_VERSION -> LOGGER.warn(
                     "[{}] skipping {} — {} version {} is outside supported range [{}, {})",
                     SplitscreenCompat.MOD_ID, mixinName, patch.displayName(), info.version(),
-                    patch.minVersionInclusive(), patch.maxVersionExclusive());
+                    variant.minVersionInclusive(), variant.maxVersionExclusive());
             default -> {
                 // unreachable
             }

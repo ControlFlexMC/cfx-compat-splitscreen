@@ -3,7 +3,9 @@ package com.ifels.cfx.splitscreen;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -49,16 +51,40 @@ class VersionRangeTest {
     }
 
     @Test
-    void mixinClassNameMapsToOwningPatch() {
-        assertEquals(Patch.IMMERSIVE_AIRCRAFT, Patch.forMixin(
-                "com.ifels.cfx.splitscreen.mixin.immersiveaircraft.AircraftInputFocusMixin"));
-        assertEquals(Patch.IMMERSIVE_AIRCRAFT, Patch.forMixin(
-                "com.ifels.cfx.splitscreen.mixin.immersiveaircraft.MouseFlightFocusMixin"));
-        assertNull(Patch.forMixin("com.ifels.cfx.splitscreen.mixin.SomeAccessor"));
-        assertNull(Patch.forMixin(null));
+    void variantCarriesOwnWindowAndProbeResource() {
+        PatchVariant v2 = new PatchVariant(
+                "com.ifels.cfx.splitscreen.mixin.immersiveaircraft.v2.",
+                "immersive_aircraft/client/NewAircraftInput.class",
+                "2.0.0",
+                "3.0.0");
+
+        assertTrue(v2.supportsVersion("2.1.0+1.21.1"));
+        assertFalse(v2.supportsVersion("1.8.0+1.21.1"));
+        assertFalse(v2.supportsVersion("3.0.0+1.21.1"));
+        assertEquals("immersive_aircraft/client/NewAircraftInput.class", v2.probeResource());
+        assertTrue(v2.ownsMixin(
+                "com.ifels.cfx.splitscreen.mixin.immersiveaircraft.v2.AircraftInputFocusMixin"));
+        assertFalse(v2.ownsMixin(
+                "com.ifels.cfx.splitscreen.mixin.immersiveaircraft.v1.AircraftInputFocusMixin"));
     }
 
-    private static void assertEquals(Object expected, Object actual) {
-        org.junit.jupiter.api.Assertions.assertEquals(expected, actual);
+    @Test
+    void mixinClassNameMapsToOwningPatchAndVariant() {
+        String v1Prefix = "com.ifels.cfx.splitscreen.mixin.immersiveaircraft.v1.";
+        Patch.MixinOwner input = Patch.ownerOf(v1Prefix + "AircraftInputFocusMixin");
+        Patch.MixinOwner flight = Patch.ownerOf(v1Prefix + "MouseFlightFocusMixin");
+
+        assertNotNull(input);
+        assertNotNull(flight);
+        assertEquals(Patch.IMMERSIVE_AIRCRAFT, input.patch());
+        assertEquals(Patch.IMMERSIVE_AIRCRAFT, flight.patch());
+        assertEquals(input.variant(), flight.variant());
+        assertEquals(0, Patch.IMMERSIVE_AIRCRAFT.variants().indexOf(input.variant()));
+        assertEquals("immersive_aircraft/client/AircraftInput.class", input.variant().probeResource());
+
+        // Unregistered v2 package, unrelated packages and null are not owned by any variant.
+        assertNull(Patch.ownerOf("com.ifels.cfx.splitscreen.mixin.immersiveaircraft.v2.AircraftInputFocusMixin"));
+        assertNull(Patch.ownerOf("com.ifels.cfx.splitscreen.mixin.SomeAccessor"));
+        assertNull(Patch.ownerOf(null));
     }
 }

@@ -9,7 +9,7 @@ public final class SplitscreenRule {
     private SplitscreenRule() {
     }
 
-    /** Outcome of evaluating whether a target patch should be applied. */
+    /** Outcome of evaluating whether a target patch variant should be applied. */
     public enum Decision {
         APPLY,
         SKIP_DISABLED,
@@ -30,20 +30,21 @@ public final class SplitscreenRule {
     }
 
     /**
-     * Decides whether a patch's mixins should be applied.
+     * Decides whether a patch variant's mixins should be applied.
      *
      * <p>A present-but-unreadable version is applied anyway: the loader API failed rather than the
      * version being known to be out of range, and the mixins themselves use {@code require = 0}
      * so a mismatched target degrades instead of crashing.</p>
      */
-    public static Decision evaluate(boolean enabledByConfig, boolean modPresent, String modVersion, Patch patch) {
+    public static Decision evaluate(boolean enabledByConfig, boolean modPresent, String modVersion,
+                                    PatchVariant variant) {
         if (!enabledByConfig) {
             return Decision.SKIP_DISABLED;
         }
         if (!modPresent) {
             return Decision.SKIP_ABSENT;
         }
-        if (modVersion != null && !modVersion.isBlank() && !patch.supportsVersion(modVersion)) {
+        if (modVersion != null && !modVersion.isBlank() && !variant.supportsVersion(modVersion)) {
             return Decision.SKIP_VERSION;
         }
         return Decision.APPLY;

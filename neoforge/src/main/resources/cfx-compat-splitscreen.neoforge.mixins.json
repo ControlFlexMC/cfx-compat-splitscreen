@@ -5,8 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "com.ifels.cfx.splitscreen.SplitscreenMixinPlugin",
   "client": [
-    "immersiveaircraft.AircraftInputFocusMixin",
-    "immersiveaircraft.MouseFlightFocusMixin"
+    "immersiveaircraft.v1.AircraftInputFocusMixin",
+    "immersiveaircraft.v1.MouseFlightFocusMixin"
   ],
   "injectors": {
     "defaultRequire": 0

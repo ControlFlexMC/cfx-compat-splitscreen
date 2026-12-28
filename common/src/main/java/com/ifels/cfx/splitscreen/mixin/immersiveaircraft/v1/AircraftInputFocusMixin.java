@@ -1,4 +1,4 @@
-package com.ifels.cfx.splitscreen.mixin.immersiveaircraft;
+package com.ifels.cfx.splitscreen.mixin.immersiveaircraft.v1;
 
 import com.ifels.cfx.splitscreen.FocusCompat;
 import com.ifels.cfx.splitscreen.Patch;
