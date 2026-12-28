@@ -1,12 +1,12 @@
-package com.ifels.cfx.unfocused;
+package com.ifels.cfx.splitscreen;
 
 /**
  * Pure decision logic for the compat patches. Kept free of Minecraft and Mixin types so it can be
  * unit tested on both loaders.
  */
-public final class UnfocusedRule {
+public final class SplitscreenRule {
 
-    private UnfocusedRule() {
+    private SplitscreenRule() {
     }
 
     /** Outcome of evaluating whether a target patch should be applied. */

@@ -1,8 +1,8 @@
-package com.ifels.cfx.unfocused;
+package com.ifels.cfx.splitscreen;
 
 import java.util.Optional;
 /**
- * Loader-neutral mod lookup used by {@link UnfocusedMixinPlugin} while mixins are being applied,
+ * Loader-neutral mod lookup used by {@link SplitscreenMixinPlugin} while mixins are being applied,
  * before any mod entry point has run.
  *
  * <p>Uses reflection so the common module has no compile-time dependency on Fabric Loader or

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the Fabric (MC 1.21.1) artifact for cfx-compat-unfocused.
+# Build the Fabric (MC 1.21.1) artifact for cfx-compat-splitscreen.
 #
 # Usage:
 #   ./tools/build-fabric.sh
@@ -45,7 +45,7 @@ if [[ ${#EXTRA_ARGS[@]} -gt 0 ]]; then gradle_cmd+=("${EXTRA_ARGS[@]}"); fi
 echo "==> Running: ${gradle_cmd[*]}"
 "${gradle_cmd[@]}"
 
-NEW_JAR="${PROJECT_DIR}/fabric/build/libs/cfx-compat-unfocused-${label}-mc${mc_ver}-fabric.jar"
+NEW_JAR="${PROJECT_DIR}/fabric/build/libs/cfx-compat-splitscreen-${label}-mc${mc_ver}-fabric.jar"
 if [[ ! -f "${NEW_JAR}" ]]; then
     echo "JAR not found: ${NEW_JAR}"
     exit 1
@@ -74,8 +74,8 @@ else
     fi
 
     if [[ -d "${MODS_DIR}" ]]; then
-        rm -f "${MODS_DIR}"/cfx-compat-unfocused-*-mc*-fabric.jar
-        echo "  removed old cfx-compat-unfocused Fabric jars"
+        rm -f "${MODS_DIR}"/cfx-compat-splitscreen-*-mc*-fabric.jar
+        echo "  removed old cfx-compat-splitscreen Fabric jars"
     else
         echo "  mods dir missing, will create"
     fi

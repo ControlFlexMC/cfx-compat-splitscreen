@@ -1,4 +1,4 @@
-package com.ifels.cfx.unfocused;
+package com.ifels.cfx.splitscreen;
 
 import org.junit.jupiter.api.Test;
 
@@ -51,10 +51,10 @@ class VersionRangeTest {
     @Test
     void mixinClassNameMapsToOwningPatch() {
         assertEquals(Patch.IMMERSIVE_AIRCRAFT, Patch.forMixin(
-                "com.ifels.cfx.unfocused.mixin.immersiveaircraft.AircraftInputFocusMixin"));
+                "com.ifels.cfx.splitscreen.mixin.immersiveaircraft.AircraftInputFocusMixin"));
         assertEquals(Patch.IMMERSIVE_AIRCRAFT, Patch.forMixin(
-                "com.ifels.cfx.unfocused.mixin.immersiveaircraft.MouseFlightFocusMixin"));
-        assertNull(Patch.forMixin("com.ifels.cfx.unfocused.mixin.SomeAccessor"));
+                "com.ifels.cfx.splitscreen.mixin.immersiveaircraft.MouseFlightFocusMixin"));
+        assertNull(Patch.forMixin("com.ifels.cfx.splitscreen.mixin.SomeAccessor"));
         assertNull(Patch.forMixin(null));
     }
 

@@ -3,7 +3,7 @@ plugins {
 }
 
 base {
-    archivesName = 'cfx-compat-unfocused'
+    archivesName = 'cfx-compat-splitscreen'
 }
 
 version = "${mod_version}-mc${minecraft_version}-neoforge"

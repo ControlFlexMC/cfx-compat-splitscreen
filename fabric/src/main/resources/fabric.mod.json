@@ -11,12 +11,12 @@
   "environment": "client",
   "entrypoints": {
     "client": [
-      "com.ifels.cfx.unfocused.fabric.UnfocusedFabric"
+      "com.ifels.cfx.splitscreen.fabric.SplitscreenFabric"
     ]
   },
   "mixins": [
     {
-      "config": "cfx-compat-unfocused.mixins.json",
+      "config": "cfx-compat-splitscreen.mixins.json",
       "environment": "client"
     }
   ],

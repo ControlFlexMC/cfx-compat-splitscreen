@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the NeoForge (MC 1.21.1) artifact for cfx-compat-unfocused.
+# Build the NeoForge (MC 1.21.1) artifact for cfx-compat-splitscreen.
 #
 # Usage:
 #   ./tools/build-neoforge.sh
@@ -45,7 +45,7 @@ if [[ ${#EXTRA_ARGS[@]} -gt 0 ]]; then gradle_cmd+=("${EXTRA_ARGS[@]}"); fi
 echo "==> Running: ${gradle_cmd[*]}"
 "${gradle_cmd[@]}"
 
-NEW_JAR="${PROJECT_DIR}/neoforge/build/libs/cfx-compat-unfocused-${label}-mc${mc_ver}-neoforge.jar"
+NEW_JAR="${PROJECT_DIR}/neoforge/build/libs/cfx-compat-splitscreen-${label}-mc${mc_ver}-neoforge.jar"
 if [[ ! -f "${NEW_JAR}" ]]; then
     echo "JAR not found: ${NEW_JAR}"
     exit 1
@@ -74,8 +74,8 @@ else
     fi
 
     if [[ -d "${MODS_DIR}" ]]; then
-        rm -f "${MODS_DIR}"/cfx-compat-unfocused-*-mc*-neoforge.jar
-        echo "  removed old cfx-compat-unfocused NeoForge jars"
+        rm -f "${MODS_DIR}"/cfx-compat-splitscreen-*-mc*-neoforge.jar
+        echo "  removed old cfx-compat-splitscreen NeoForge jars"
     else
         echo "  mods dir missing, will create"
     fi

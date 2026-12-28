@@ -1,4 +1,4 @@
-package com.ifels.cfx.unfocused;
+package com.ifels.cfx.splitscreen;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -10,11 +10,11 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class UnfocusedCompatConfigTest {
+class SplitscreenCompatConfigTest {
 
     @Test
     void defaultsEnableEverything() {
-        UnfocusedCompatConfig config = UnfocusedCompatConfig.defaults();
+        SplitscreenCompatConfig config = SplitscreenCompatConfig.defaults();
         assertTrue(config.enabled());
         assertTrue(config.isPatchEnabled(Patch.IMMERSIVE_AIRCRAFT));
         assertTrue(config.patchStates().containsKey("immersive_aircraft"));
@@ -22,14 +22,14 @@ class UnfocusedCompatConfigTest {
 
     @Test
     void globalSwitchDisablesAllPatches() {
-        UnfocusedCompatConfig config = UnfocusedCompatConfig.fromJson("{\"enabled\": false}");
+        SplitscreenCompatConfig config = SplitscreenCompatConfig.fromJson("{\"enabled\": false}");
         assertFalse(config.enabled());
         assertFalse(config.isPatchEnabled(Patch.IMMERSIVE_AIRCRAFT));
     }
 
     @Test
     void perModSwitchDisablesOnlyThatPatch() {
-        UnfocusedCompatConfig config = UnfocusedCompatConfig.fromJson(
+        SplitscreenCompatConfig config = SplitscreenCompatConfig.fromJson(
                 "{\"enabled\": true, \"patches\": {\"immersive_aircraft\": false}}");
         assertTrue(config.enabled());
         assertFalse(config.isPatchEnabled(Patch.IMMERSIVE_AIRCRAFT));
@@ -37,7 +37,7 @@ class UnfocusedCompatConfigTest {
 
     @Test
     void missingOrUnknownKeysKeepDefaults() {
-        UnfocusedCompatConfig config = UnfocusedCompatConfig.fromJson(
+        SplitscreenCompatConfig config = SplitscreenCompatConfig.fromJson(
                 "{\"patches\": {\"some_future_mod\": false}}");
         assertTrue(config.enabled());
         assertTrue(config.isPatchEnabled(Patch.IMMERSIVE_AIRCRAFT));
@@ -45,28 +45,28 @@ class UnfocusedCompatConfigTest {
 
     @Test
     void malformedJsonFallsBackToDefaults() {
-        UnfocusedCompatConfig config = UnfocusedCompatConfig.fromJson("{not json");
+        SplitscreenCompatConfig config = SplitscreenCompatConfig.fromJson("{not json");
         assertTrue(config.enabled());
         assertTrue(config.isPatchEnabled(Patch.IMMERSIVE_AIRCRAFT));
 
-        UnfocusedCompatConfig nonObject = UnfocusedCompatConfig.fromJson("[1, 2, 3]");
+        SplitscreenCompatConfig nonObject = SplitscreenCompatConfig.fromJson("[1, 2, 3]");
         assertTrue(nonObject.enabled());
         assertTrue(nonObject.isPatchEnabled(Patch.IMMERSIVE_AIRCRAFT));
     }
 
     @Test
     void roundTripsThroughPrettyJson() {
-        UnfocusedCompatConfig original = UnfocusedCompatConfig.fromJson(
+        SplitscreenCompatConfig original = SplitscreenCompatConfig.fromJson(
                 "{\"enabled\": true, \"patches\": {\"immersive_aircraft\": false}}");
-        UnfocusedCompatConfig parsed = UnfocusedCompatConfig.fromJson(original.toPrettyJson());
+        SplitscreenCompatConfig parsed = SplitscreenCompatConfig.fromJson(original.toPrettyJson());
         assertTrue(parsed.enabled());
         assertFalse(parsed.isPatchEnabled(Patch.IMMERSIVE_AIRCRAFT));
     }
 
     @Test
     void missingFileIsCreatedWithDefaults(@TempDir Path dir) throws Exception {
-        Path file = dir.resolve("config").resolve(UnfocusedCompatConfig.FILE_NAME);
-        UnfocusedCompatConfig config = UnfocusedCompatConfig.loadOrCreate(file);
+        Path file = dir.resolve("config").resolve(SplitscreenCompatConfig.FILE_NAME);
+        SplitscreenCompatConfig config = SplitscreenCompatConfig.loadOrCreate(file);
 
         assertTrue(Files.exists(file));
         assertTrue(config.enabled());
@@ -79,12 +79,12 @@ class UnfocusedCompatConfigTest {
 
     @Test
     void existingFileIsRead(@TempDir Path dir) throws Exception {
-        Path file = dir.resolve(UnfocusedCompatConfig.FILE_NAME);
+        Path file = dir.resolve(SplitscreenCompatConfig.FILE_NAME);
         Files.writeString(file,
                 "{\"enabled\": true, \"patches\": {\"immersive_aircraft\": false}}",
                 StandardCharsets.UTF_8);
 
-        UnfocusedCompatConfig config = UnfocusedCompatConfig.loadOrCreate(file);
+        SplitscreenCompatConfig config = SplitscreenCompatConfig.loadOrCreate(file);
         assertTrue(config.enabled());
         assertFalse(config.isPatchEnabled(Patch.IMMERSIVE_AIRCRAFT));
     }

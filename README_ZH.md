@@ -1,6 +1,6 @@
-# cfx-compat-unfocused
+# cfx-compat-splitscreen
 
-ControlFlex 的失焦窗口输入兼容附加模组 —— 在 Minecraft 窗口失去焦点时（分屏或后台游玩）保持模组化的手柄输入可用。
+ControlFlex 的分屏输入兼容附加模组 —— 关闭「失焦后暂停」进行分屏/后台游玩时，保持模组化的手柄输入可用。
 
 [English](README.md)
 
@@ -21,13 +21,13 @@ ControlFlex 的失焦窗口输入兼容附加模组 —— 在 Minecraft 窗口�
 ## 工作原理
 
 * 每个补丁都是针对目标模组类的客户端 mixin，带 `@Pseudo` 与 `require = 0`，目标方法缺失或签名变化时跳过注入而不是崩溃。
-* `UnfocusedMixinPlugin` 在启动时决定每个补丁是否应用：配置里已开启、目标模组已安装、版本在支持范围内。每个决定都会写日志（`applying …` / `skipping …`）。
+* `SplitscreenMixinPlugin` 在启动时决定每个补丁是否应用：配置里已开启、目标模组已安装、版本在支持范围内。每个决定都会写日志（`applying …` / `skipping …`）。
 * `FocusCompat` 在运行时计算放开的判定：窗口真正聚焦时永远保持可用；窗口失焦时，只有原版选项 **失焦后暂停** 处于关闭状态才算可用（`options.txt` 中的 `pauseOnLostFocus:false`，游戏内按 F3+P 切换）。默认选项下本模组不改变任何行为。
 * 本模组不在内部调用 ControlFlex，是一个普通的客户端模组，键鼠分屏同样受益。`recommends` 里列出 ControlFlex 只是为了标明手柄侧的搭档。
 
 ## 配置
 
-首次启动会自动创建 `config/cfx-compat-unfocused.json`：
+首次启动会自动创建 `config/cfx-compat-splitscreen.json`：
 
 ```json
 {
@@ -44,12 +44,12 @@ ControlFlex 的失焦窗口输入兼容附加模组 —— 在 Minecraft 窗口�
 
 ## 验证日志
 
-在日志中筛选 `cfx_compat_unfocused`：
+在日志中筛选 `cfx_compat_splitscreen`：
 
 ```
-[cfx_compat_unfocused] mixin plugin loaded — enabled=true, patches={immersive_aircraft=true}
-[cfx_compat_unfocused] applying AircraftInputFocusMixin for Immersive Aircraft 1.8.0+1.21.1 (source=...) -> immersive_aircraft.client.AircraftInput
-[cfx_compat_unfocused] applying MouseFlightFocusMixin for Immersive Aircraft 1.8.0+1.21.1 (source=...) -> immersive_aircraft.client.MouseFlight
+[cfx_compat_splitscreen] mixin plugin loaded — enabled=true, patches={immersive_aircraft=true}
+[cfx_compat_splitscreen] applying AircraftInputFocusMixin for Immersive Aircraft 1.8.0+1.21.1 (source=...) -> immersive_aircraft.client.AircraftInput
+[cfx_compat_splitscreen] applying MouseFlightFocusMixin for Immersive Aircraft 1.8.0+1.21.1 (source=...) -> immersive_aircraft.client.MouseFlight
 ```
 
 出现 `skipping …` 时，后面的原因会说明是配置关闭、模组未安装还是版本超出范围。

@@ -1,7 +1,7 @@
-package com.ifels.cfx.unfocused.mixin.immersiveaircraft;
+package com.ifels.cfx.splitscreen.mixin.immersiveaircraft;
 
-import com.ifels.cfx.unfocused.FocusCompat;
-import com.ifels.cfx.unfocused.Patch;
+import com.ifels.cfx.splitscreen.FocusCompat;
+import com.ifels.cfx.splitscreen.Patch;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;

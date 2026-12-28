@@ -1,9 +1,9 @@
-# cfx-compat-unfocused 设计：失焦窗口下的模组输入兼容
+# cfx-compat-splitscreen 设计：分屏（失焦窗口）下的模组输入兼容
 
-- 日期：2026-12-27
+- 日期：2026-12-27；2026-12-28 由 `cfx-compat-unfocused` 更名为 `cfx-compat-splitscreen`（面向玩家使用场景命名）
 - 状态：已实现；NeoForge + Fabric 1.21.1 启动验证通过（首个补丁 Immersive Aircraft 1.8.0）
 - 适用版本：Minecraft 1.21.1，NeoForge 21.1+，Fabric Loader 0.19.5+
-- 模组 id：`cfx_compat_unfocused`
+- 模组 id：`cfx_compat_splitscreen`
 
 ## 1. 背景与目标
 
@@ -37,8 +37,8 @@
 | 编号 | 决策 | 理由 |
 |---|---|---|
 | D1 | 激活条件只绑定原版 `mc.options.pauseOnLostFocus == false` | 与 ControlFlex `SplitscreenSupport.enabled()` 同源；不依赖 ControlFlex 内部类，键鼠分屏也能受益；默认用户零影响 |
-| D2 | 条件加载用 `IMixinConfigPlugin`（`UnfocusedMixinPlugin`），按 mixin 包名映射到补丁 | mixin 判定发生在目标类加载期，早于任何模组入口，插件是唯一可靠时机 |
-| D3 | 配置 `config/cfx-compat-unfocused.json`：`enabled` + `patches.<mod_id>`，缺失键回落默认 `true` | 用户可单独关掉出问题的补丁；后续新增补丁不必改旧文件；首次启动自动生成默认文件 |
+| D2 | 条件加载用 `IMixinConfigPlugin`（`SplitscreenMixinPlugin`），按 mixin 包名映射到补丁 | mixin 判定发生在目标类加载期，早于任何模组入口，插件是唯一可靠时机 |
+| D3 | 配置 `config/cfx-compat-splitscreen.json`：`enabled` + `patches.<mod_id>`，缺失键回落默认 `true` | 用户可单独关掉出问题的补丁；后续新增补丁不必改旧文件；首次启动自动生成默认文件 |
 | D4 | 模组存在性与版本通过反射调用 FabricLoader / NeoForge LoadingModList（其次 ModList），最后退化为类资源探测 | common 模块不引入加载器编译依赖；NeoForge 在 mixin 配置选择阶段 `ModList` 尚未发布，`LoadingModList` 是更早的权威来源 |
 | D5 | mixin 用 `@Pseudo` + `require = 0`，版本超出 `[1.6.0, 2.0.0)` 直接跳过 | 目标缺失或方法变化时降级为无补丁；版本范围外不冒险应用 |
 | D6 | 注入用标准 Mixin `@Redirect`（回调声明为 `static`） | `@ModifyExpressionValue` 属于 MixinExtras，不在 Mixin 核心；目标方法是 static，回调必须 static，否则 Mixin 抛 `InvalidInjectionException` 直接崩启动 |
@@ -51,25 +51,25 @@
 
 | 组件 | 职责 |
 |---|---|
-| `UnfocusedCompat` | 模组常量与启动日志 |
-| `UnfocusedCompatConfig` | 加载/创建 `config/cfx-compat-unfocused.json`，宽松解析，畸形 JSON 回落默认；进程级缓存 |
+| `SplitscreenCompat` | 模组常量与启动日志 |
+| `SplitscreenCompatConfig` | 加载/创建 `config/cfx-compat-splitscreen.json`，宽松解析，畸形 JSON 回落默认；进程级缓存 |
 | `Patch` | 补丁登记表：`immersive_aircraft` 的模组 id、显示名、mixin 包前缀、资源探测路径、版本范围 `[1.6.0, 2.0.0)`；`forMixin()` 映射 mixin 类名到补丁 |
 | `VersionRange` | 纯数字版本解析与 `[min, max)` 比较，忽略 `+build` 与预发布后缀 |
-| `UnfocusedRule` | 纯决策逻辑：`inputActive(windowActive, patchActive, pauseOnLostFocus)` 与补丁应用决策 `evaluate(...)` |
-| `FocusCompat` | 运行时入口：读取 `Minecraft.getInstance().options.pauseOnLostFocus` 与配置，调用 `UnfocusedRule` |
+| `SplitscreenRule` | 纯决策逻辑：`inputActive(windowActive, patchActive, pauseOnLostFocus)` 与补丁应用决策 `evaluate(...)` |
+| `FocusCompat` | 运行时入口：读取 `Minecraft.getInstance().options.pauseOnLostFocus` 与配置，调用 `SplitscreenRule` |
 | `ModPresence` | 反射查询 Fabric/NeoForge 模组存在性与版本，资源探测兜底 |
-| `UnfocusedMixinPlugin` | 实现 `IMixinConfigPlugin`：按配置、模组存在性、版本范围决定 `shouldApplyMixin`，记录 `applying` / `skipping` 日志 |
+| `SplitscreenMixinPlugin` | 实现 `IMixinConfigPlugin`：按配置、模组存在性、版本范围决定 `shouldApplyMixin`，记录 `applying` / `skipping` 日志 |
 | `mixin.immersiveaircraft.AircraftInputFocusMixin` | `@Redirect` `AircraftInput.strength/throttle` 中的 `Minecraft.isWindowActive()` |
 | `mixin.immersiveaircraft.MouseFlightFocusMixin` | `@Redirect` `MouseFlight.tick/yawInput/pitchInput` 中的 `Minecraft.isWindowActive()` |
 
 ### 3.2 加载器专有
 
-- `neoforge/`：`UnfocusedNeoForge` `@Mod(dist = CLIENT)` 入口、`neoforge.mods.toml`、`pack.mcmeta`、`cfx-compat-unfocused.neoforge.mixins.json`（无 refmap）。
-- `fabric/`：`UnfocusedFabric` `ClientModInitializer` 入口、`fabric.mod.json`；共用 `cfx-compat-unfocused.mixins.json`（带 refmap 与插件）。
+- `neoforge/`：`SplitscreenNeoForge` `@Mod(dist = CLIENT)` 入口、`neoforge.mods.toml`、`pack.mcmeta`、`cfx-compat-splitscreen.neoforge.mixins.json`（无 refmap）。
+- `fabric/`：`SplitscreenFabric` `ClientModInitializer` 入口、`fabric.mod.json`；共用 `cfx-compat-splitscreen.mixins.json`（带 refmap 与插件）。
 
 ## 4. 运行流程
 
-1. 启动时 Mixin 加载配置，调用 `UnfocusedMixinPlugin.onLoad`，读取/创建配置文件并打印摘要。
+1. 启动时 Mixin 加载配置，调用 `SplitscreenMixinPlugin.onLoad`，读取/创建配置文件并打印摘要。
 2. Mixin 为每个 mixin 类调用 `shouldApplyMixin`：
    - 非补丁包内的 mixin 直接放行；
    - 补丁：配置开关 → 模组存在性 → 版本范围，任一不满足返回 `false` 并写明原因。
@@ -83,9 +83,9 @@
 
 ### 单元测试（common/src/test，两个子项目均运行）
 
-- `UnfocusedRuleTest`：聚焦恒真；失焦仅在补丁开 + 暂停关时为真；补丁决策（禁用/缺失/版本不符/支持/版本未知）。
+- `SplitscreenRuleTest`：聚焦恒真；失焦仅在补丁开 + 暂停关时为真；补丁决策（禁用/缺失/版本不符/支持/版本未知）。
 - `VersionRangeTest`：边界、`+1.21.1` 后缀、`v` 前缀、畸形串、IA 补丁范围、mixin→补丁映射。
-- `UnfocusedCompatConfigTest`：默认值、全局/单模组关闭、未知键与畸形 JSON 回落、JSON 往返、缺失文件自动生成。
+- `SplitscreenCompatConfigTest`：默认值、全局/单模组关闭、未知键与畸形 JSON 回落、JSON 往返、缺失文件自动生成。
 
 ### 端到端（真实实例）
 

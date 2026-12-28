@@ -1,10 +1,10 @@
-package com.ifels.cfx.unfocused;
+package com.ifels.cfx.splitscreen;
 
 /**
  * Mod-level patches shipped by this add-on.
  *
  * <p>Each constant binds a target mod to the mixin package and version window that were verified
- * against its source. New patches are added here and then wired into {@link UnfocusedMixinPlugin}
+ * against its source. New patches are added here and then wired into {@link SplitscreenMixinPlugin}
  * through {@link #forMixin(String)}.</p>
  */
 public enum Patch {
@@ -18,7 +18,7 @@ public enum Patch {
     IMMERSIVE_AIRCRAFT(
             "immersive_aircraft",
             "Immersive Aircraft",
-            "com.ifels.cfx.unfocused.mixin.immersiveaircraft.",
+            "com.ifels.cfx.splitscreen.mixin.immersiveaircraft.",
             "immersive_aircraft/client/AircraftInput.class",
             "1.6.0",
             "2.0.0");

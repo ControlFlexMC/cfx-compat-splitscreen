@@ -1,4 +1,4 @@
-package com.ifels.cfx.unfocused;
+package com.ifels.cfx.splitscreen;
 
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -16,7 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Runtime configuration at {@code config/cfx-compat-unfocused.json}.
+ * Runtime configuration at {@code config/cfx-compat-splitscreen.json}.
  *
  * <pre>{@code
  * {
@@ -31,36 +31,36 @@ import java.util.Map;
  * later does not require users to edit their existing file. Read-only use after construction;
  * changes require a game restart.</p>
  */
-public final class UnfocusedCompatConfig {
+public final class SplitscreenCompatConfig {
 
-    public static final String FILE_NAME = "cfx-compat-unfocused.json";
+    public static final String FILE_NAME = "cfx-compat-splitscreen.json";
     /** Optional override of the config path, useful for testing. */
-    public static final String PATH_PROPERTY = "cfx.compat.unfocused.config";
+    public static final String PATH_PROPERTY = "cfx.compat.splitscreen.config";
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(UnfocusedCompat.MOD_ID);
-    private static volatile UnfocusedCompatConfig current;
+    private static final Logger LOGGER = LoggerFactory.getLogger(SplitscreenCompat.MOD_ID);
+    private static volatile SplitscreenCompatConfig current;
 
     private final boolean enabled;
     private final Map<String, Boolean> patches;
 
-    private UnfocusedCompatConfig(boolean enabled, Map<String, Boolean> patches) {
+    private SplitscreenCompatConfig(boolean enabled, Map<String, Boolean> patches) {
         this.enabled = enabled;
         this.patches = Collections.unmodifiableMap(new LinkedHashMap<>(patches));
     }
 
-    public static UnfocusedCompatConfig defaults() {
+    public static SplitscreenCompatConfig defaults() {
         Map<String, Boolean> patches = new LinkedHashMap<>();
         for (Patch patch : Patch.values()) {
             patches.put(patch.modId(), true);
         }
-        return new UnfocusedCompatConfig(true, patches);
+        return new SplitscreenCompatConfig(true, patches);
     }
 
     /** Returns the process-wide config, loading or creating the file on first use. */
-    public static UnfocusedCompatConfig get() {
-        UnfocusedCompatConfig config = current;
+    public static SplitscreenCompatConfig get() {
+        SplitscreenCompatConfig config = current;
         if (config == null) {
-            synchronized (UnfocusedCompatConfig.class) {
+            synchronized (SplitscreenCompatConfig.class) {
                 config = current;
                 if (config == null) {
                     config = loadOrCreate(defaultPath());
@@ -80,28 +80,28 @@ public final class UnfocusedCompatConfig {
         return Path.of("config", FILE_NAME);
     }
 
-    public static UnfocusedCompatConfig loadOrCreate(Path path) {
+    public static SplitscreenCompatConfig loadOrCreate(Path path) {
         try {
             if (!Files.exists(path)) {
-                UnfocusedCompatConfig fresh = defaults();
+                SplitscreenCompatConfig fresh = defaults();
                 fresh.writeDefault(path);
-                LOGGER.info("[{}] created default config at {}", UnfocusedCompat.MOD_ID, path.toAbsolutePath());
+                LOGGER.info("[{}] created default config at {}", SplitscreenCompat.MOD_ID, path.toAbsolutePath());
                 return fresh;
             }
             return fromJson(Files.readString(path, StandardCharsets.UTF_8));
         } catch (Exception e) {
             LOGGER.warn("[{}] could not load config {} — using defaults ({})",
-                    UnfocusedCompat.MOD_ID, path, e.toString());
+                    SplitscreenCompat.MOD_ID, path, e.toString());
             return defaults();
         }
     }
 
     /** Parses JSON leniently; malformed input falls back to defaults with a warning. */
-    public static UnfocusedCompatConfig fromJson(String json) {
+    public static SplitscreenCompatConfig fromJson(String json) {
         try {
             JsonElement root = JsonParser.parseString(json);
             if (root == null || !root.isJsonObject()) {
-                LOGGER.warn("[{}] config root is not a JSON object — using defaults", UnfocusedCompat.MOD_ID);
+                LOGGER.warn("[{}] config root is not a JSON object — using defaults", SplitscreenCompat.MOD_ID);
                 return defaults();
             }
             JsonObject obj = root.getAsJsonObject();
@@ -123,9 +123,9 @@ public final class UnfocusedCompatConfig {
                     }
                 }
             }
-            return new UnfocusedCompatConfig(enabled, patches);
+            return new SplitscreenCompatConfig(enabled, patches);
         } catch (Exception e) {
-            LOGGER.warn("[{}] malformed config JSON — using defaults ({})", UnfocusedCompat.MOD_ID, e.toString());
+            LOGGER.warn("[{}] malformed config JSON — using defaults ({})", SplitscreenCompat.MOD_ID, e.toString());
             return defaults();
         }
     }
@@ -139,7 +139,7 @@ public final class UnfocusedCompatConfig {
             Files.writeString(path, toPrettyJson(), StandardCharsets.UTF_8);
         } catch (IOException e) {
             LOGGER.warn("[{}] could not write default config {} ({})",
-                    UnfocusedCompat.MOD_ID, path, e.toString());
+                    SplitscreenCompat.MOD_ID, path, e.toString());
         }
     }
 

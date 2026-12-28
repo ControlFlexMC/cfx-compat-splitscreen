@@ -3,7 +3,7 @@ plugins {
 }
 
 base {
-    archivesName = 'cfx-compat-unfocused'
+    archivesName = 'cfx-compat-splitscreen'
 }
 
 version = "${mod_version}-mc${minecraft_version}-fabric"
@@ -17,7 +17,7 @@ loom {
     mixin {
         // Same refmap name the common mixin config declares; the Annotation Processor fills it
         // with exposed -> intermediary mappings so the third-party target's vanilla calls resolve.
-        defaultRefmapName = 'cfx_compat_unfocused.refmap.json'
+        defaultRefmapName = 'cfx_compat_splitscreen.refmap.json'
     }
 
     runs {

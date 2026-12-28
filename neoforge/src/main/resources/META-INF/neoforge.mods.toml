@@ -10,9 +10,9 @@ authors = "${mod_authors}"
 description = '''${mod_description}'''
 displayTest = "IGNORE_ALL_VERSION"
 
-# Client-only mixins: conditional focus-gate patches, applied by UnfocusedMixinPlugin.
+# Client-only mixins: conditional focus-gate patches, applied by SplitscreenMixinPlugin.
 [[mixins]]
-config = "cfx-compat-unfocused.neoforge.mixins.json"
+config = "cfx-compat-splitscreen.neoforge.mixins.json"
 
 [[dependencies.${mod_id}]]
 modId = "neoforge"

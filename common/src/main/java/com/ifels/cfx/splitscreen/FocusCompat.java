@@ -1,4 +1,4 @@
-package com.ifels.cfx.unfocused;
+package com.ifels.cfx.splitscreen;
 
 import net.minecraft.client.Minecraft;
 
@@ -28,7 +28,7 @@ public final class FocusCompat {
         if (mc == null || mc.options == null) {
             return false;
         }
-        UnfocusedCompatConfig config = UnfocusedCompatConfig.get();
-        return UnfocusedRule.inputActive(false, config.isPatchEnabled(patch), mc.options.pauseOnLostFocus);
+        SplitscreenCompatConfig config = SplitscreenCompatConfig.get();
+        return SplitscreenRule.inputActive(false, config.isPatchEnabled(patch), mc.options.pauseOnLostFocus);
     }
 }

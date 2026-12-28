@@ -1,9 +1,9 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "com.ifels.cfx.unfocused.mixin",
+  "package": "com.ifels.cfx.splitscreen.mixin",
   "compatibilityLevel": "JAVA_21",
-  "plugin": "com.ifels.cfx.unfocused.UnfocusedMixinPlugin",
+  "plugin": "com.ifels.cfx.splitscreen.SplitscreenMixinPlugin",
   "client": [
     "immersiveaircraft.AircraftInputFocusMixin",
     "immersiveaircraft.MouseFlightFocusMixin"

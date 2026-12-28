@@ -1,4 +1,4 @@
-package com.ifels.cfx.unfocused;
+package com.ifels.cfx.splitscreen;
 
 import org.objectweb.asm.tree.ClassNode;
 import org.slf4j.Logger;
@@ -15,7 +15,7 @@ import java.util.Set;
  * <p>Mixin decisions are taken when the target classes load, so they cannot live in a mod entry
  * point. For every mixin in our config that belongs to a {@link Patch}, this plugin checks:</p>
  * <ol>
- *   <li>the patch is enabled in {@code config/cfx-compat-unfocused.json} (global and per-mod);</li>
+ *   <li>the patch is enabled in {@code config/cfx-compat-splitscreen.json} (global and per-mod);</li>
  *   <li>the target mod is installed (Fabric/NeoForge lookup, resource fallback);</li>
  *   <li>its version is inside the range the patch was verified against.</li>
  * </ol>
@@ -23,15 +23,15 @@ import java.util.Set;
  * <p>Every decision is logged once at startup so a support log immediately shows whether a patch
  * actually applied.</p>
  */
-public final class UnfocusedMixinPlugin implements IMixinConfigPlugin {
+public final class SplitscreenMixinPlugin implements IMixinConfigPlugin {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(UnfocusedCompat.MOD_ID);
+    private static final Logger LOGGER = LoggerFactory.getLogger(SplitscreenCompat.MOD_ID);
 
     @Override
     public void onLoad(String mixinPackage) {
-        UnfocusedCompatConfig config = UnfocusedCompatConfig.get();
+        SplitscreenCompatConfig config = SplitscreenCompatConfig.get();
         LOGGER.info("[{}] mixin plugin loaded — enabled={}, patches={}",
-                UnfocusedCompat.MOD_ID, config.enabled(), config.patchStates());
+                SplitscreenCompat.MOD_ID, config.enabled(), config.patchStates());
     }
 
     @Override
@@ -46,29 +46,29 @@ public final class UnfocusedMixinPlugin implements IMixinConfigPlugin {
             return true;
         }
         String mixinName = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
-        UnfocusedCompatConfig config = UnfocusedCompatConfig.get();
+        SplitscreenCompatConfig config = SplitscreenCompatConfig.get();
         boolean enabledByConfig = config.isPatchEnabled(patch);
         ModPresence.Info info = ModPresence.lookup(patch.modId(), patch.probeResource());
-        UnfocusedRule.Decision decision =
-                UnfocusedRule.evaluate(enabledByConfig, info.present(), info.version(), patch);
+        SplitscreenRule.Decision decision =
+                SplitscreenRule.evaluate(enabledByConfig, info.present(), info.version(), patch);
 
         switch (decision) {
             case APPLY -> {
                 LOGGER.info("[{}] applying {} for {} {} (source={}) -> {}",
-                        UnfocusedCompat.MOD_ID, mixinName, patch.displayName(),
+                        SplitscreenCompat.MOD_ID, mixinName, patch.displayName(),
                         info.version() == null ? "unknown version" : info.version(),
                         info.source(), targetClassName);
                 return true;
             }
             case SKIP_DISABLED -> LOGGER.info(
                     "[{}] skipping {} — patch '{}' is disabled in the config",
-                    UnfocusedCompat.MOD_ID, mixinName, patch.modId());
+                    SplitscreenCompat.MOD_ID, mixinName, patch.modId());
             case SKIP_ABSENT -> LOGGER.info(
                     "[{}] skipping {} — {} ({}) is not installed",
-                    UnfocusedCompat.MOD_ID, mixinName, patch.displayName(), patch.modId());
+                    SplitscreenCompat.MOD_ID, mixinName, patch.displayName(), patch.modId());
             case SKIP_VERSION -> LOGGER.warn(
                     "[{}] skipping {} — {} version {} is outside supported range [{}, {})",
-                    UnfocusedCompat.MOD_ID, mixinName, patch.displayName(), info.version(),
+                    SplitscreenCompat.MOD_ID, mixinName, patch.displayName(), info.version(),
                     patch.minVersionInclusive(), patch.maxVersionExclusive());
             default -> {
                 // unreachable

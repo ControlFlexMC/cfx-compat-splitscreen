@@ -1,4 +1,4 @@
-package com.ifels.cfx.unfocused;
+package com.ifels.cfx.splitscreen;
 
 /**
  * Minimal {@code [minInclusive, maxExclusive)} version comparison for mod versions such as

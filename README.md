@@ -1,6 +1,6 @@
-# cfx-compat-unfocused
+# cfx-compat-splitscreen
 
-Unfocused-window input compatibility add-on for [ControlFlex](https://www.curseforge.com/minecraft/mc-mods/control-flex) — keeps modded controller inputs working while the Minecraft window is unfocused, for splitscreen and background play.
+Splitscreen input compatibility add-on for [ControlFlex](https://www.curseforge.com/minecraft/mc-mods/control-flex) — keeps modded controller inputs working while the Minecraft window is unfocused (Pause on Lost Focus OFF), for splitscreen and background play.
 
 [中文文档](README_ZH.md)
 
@@ -21,13 +21,13 @@ Nothing else is changed: `screen != null` checks, pause handling, rendering and 
 ## How it works
 
 * Every patch is a client mixin against the target mod's class, with `@Pseudo` and `require = 0` so a missing or changed method disables the injection instead of crashing.
-* `UnfocusedMixinPlugin` decides at startup whether each patch applies: enabled in the config, target mod installed, version inside the supported range. Every decision is logged (`applying …` / `skipping …`).
+* `SplitscreenMixinPlugin` decides at startup whether each patch applies: enabled in the config, target mod installed, version inside the supported range. Every decision is logged (`applying …` / `skipping …`).
 * `FocusCompat` evaluates the relaxed check at runtime: an actually focused window always stays active, and an unfocused window only counts as active while the vanilla option **Pause on Lost Focus** is OFF (`pauseOnLostFocus:false` in `options.txt`, toggled in-game with F3+P). With the default option the mod changes nothing.
 * The add-on does not call ControlFlex internally — it is a plain client mod that works with keyboard/mouse splitscreen too. ControlFlex is only recommended so the controller side is present.
 
 ## Configuration
 
-`config/cfx-compat-unfocused.json` is created with defaults on first launch:
+`config/cfx-compat-splitscreen.json` is created with defaults on first launch:
 
 ```json
 {
@@ -44,12 +44,12 @@ Nothing else is changed: `screen != null` checks, pause handling, rendering and 
 
 ## Verification log lines
 
-Filter the log for `cfx_compat_unfocused`:
+Filter the log for `cfx_compat_splitscreen`:
 
 ```
-[cfx_compat_unfocused] mixin plugin loaded — enabled=true, patches={immersive_aircraft=true}
-[cfx_compat_unfocused] applying AircraftInputFocusMixin for Immersive Aircraft 1.8.0+1.21.1 (source=...) -> immersive_aircraft.client.AircraftInput
-[cfx_compat_unfocused] applying MouseFlightFocusMixin for Immersive Aircraft 1.8.0+1.21.1 (source=...) -> immersive_aircraft.client.MouseFlight
+[cfx_compat_splitscreen] mixin plugin loaded — enabled=true, patches={immersive_aircraft=true}
+[cfx_compat_splitscreen] applying AircraftInputFocusMixin for Immersive Aircraft 1.8.0+1.21.1 (source=...) -> immersive_aircraft.client.AircraftInput
+[cfx_compat_splitscreen] applying MouseFlightFocusMixin for Immersive Aircraft 1.8.0+1.21.1 (source=...) -> immersive_aircraft.client.MouseFlight
 ```
 
 `skipping …` lines explain why a patch did not apply (disabled in config, mod absent, unsupported version).
