@@ -1,6 +1,6 @@
 # cfx-compat-splitscreen
 
-A compatibility add-on for [ControlFlex](https://www.curseforge.com/minecraft/mc-mods/control-flex) for Minecraft 1.21.1 (NeoForge / Fabric).
+A compatibility add-on for [ControlFlex](https://www.curseforge.com/minecraft/mc-mods/control-flex) that keeps modded inputs working when the window is unfocused.
 
 ## What It Does
 
