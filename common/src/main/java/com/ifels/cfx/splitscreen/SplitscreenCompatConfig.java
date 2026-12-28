@@ -16,7 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Runtime configuration at {@code config/cfx-compat-splitscreen.json}.
+ * Runtime configuration at {@code config/controlflex/compat/compat-splitscreen.json}.
  *
  * <pre>{@code
  * {
@@ -33,7 +33,7 @@ import java.util.Map;
  */
 public final class SplitscreenCompatConfig {
 
-    public static final String FILE_NAME = "cfx-compat-splitscreen.json";
+    public static final String FILE_NAME = "compat-splitscreen.json";
     /** Optional override of the config path, useful for testing. */
     public static final String PATH_PROPERTY = "cfx.compat.splitscreen.config";
 
@@ -77,7 +77,9 @@ public final class SplitscreenCompatConfig {
             return Path.of(override);
         }
         // Both launchers run with the game directory as the working directory.
-        return Path.of("config", FILE_NAME);
+        // Lives beside ControlFlex's compat config layers; ControlFlex only scans the
+        // default/mods/pack/user sub-directories, so this file is ignored by its loader.
+        return Path.of("config", "controlflex", "compat", FILE_NAME);
     }
 
     public static SplitscreenCompatConfig loadOrCreate(Path path) {

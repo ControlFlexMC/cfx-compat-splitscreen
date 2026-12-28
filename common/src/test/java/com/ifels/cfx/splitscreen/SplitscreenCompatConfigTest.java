@@ -7,10 +7,25 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SplitscreenCompatConfigTest {
+
+    @Test
+    void defaultPathLivesUnderControlFlexCompatDir() {
+        String previous = System.getProperty(SplitscreenCompatConfig.PATH_PROPERTY);
+        System.clearProperty(SplitscreenCompatConfig.PATH_PROPERTY);
+        try {
+            assertEquals(Path.of("config", "controlflex", "compat", SplitscreenCompatConfig.FILE_NAME),
+                    SplitscreenCompatConfig.defaultPath());
+        } finally {
+            if (previous != null) {
+                System.setProperty(SplitscreenCompatConfig.PATH_PROPERTY, previous);
+            }
+        }
+    }
 
     @Test
     void defaultsEnableEverything() {

@@ -8,7 +8,7 @@ Keep modded controller inputs working while the Minecraft window is unfocused (s
 
 *   **Immersive Aircraft support** (1.21.1, 1.6.0–1.x, NeoForge & Fabric) — flight controls no longer stop when the window loses focus: `AircraftInput` and `MouseFlight` focus checks are relaxed while **Pause on Lost Focus** is OFF.
 *   **Conditional, version-aware patches** — each patched mod carries version-windowed mixin sets (`PatchVariant`). A patch only applies when the mod is installed and its version is inside the verified range; every decision is logged (`applying …` / `skipping …`).
-*   **Config switches** — `config/cfx-compat-splitscreen.json` offers a global switch and a per-mod switch; changes take effect after a restart.
+*   **Config switches** — `config/controlflex/compat/compat-splitscreen.json` offers a global switch and a per-mod switch; changes take effect after a restart.
 *   **Fail-soft mixins** — missing mods or changed methods skip the injection instead of crashing.
 
 ### Notes

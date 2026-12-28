@@ -38,7 +38,7 @@
 |---|---|---|
 | D1 | 激活条件只绑定原版 `mc.options.pauseOnLostFocus == false` | 与 ControlFlex `SplitscreenSupport.enabled()` 同源；不依赖 ControlFlex 内部类，键鼠分屏也能受益；默认用户零影响 |
 | D2 | 条件加载用 `IMixinConfigPlugin`（`SplitscreenMixinPlugin`），按 mixin 包名映射到补丁 | mixin 判定发生在目标类加载期，早于任何模组入口，插件是唯一可靠时机 |
-| D3 | 配置 `config/cfx-compat-splitscreen.json`：`enabled` + `patches.<mod_id>`，缺失键回落默认 `true` | 用户可单独关掉出问题的补丁；后续新增补丁不必改旧文件；首次启动自动生成默认文件 |
+| D3 | 配置 `config/controlflex/compat/compat-splitscreen.json`：`enabled` + `patches.<mod_id>`，缺失键回落默认 `true` | 用户可单独关掉出问题的补丁；后续新增补丁不必改旧文件；首次启动自动生成默认文件 |
 | D4 | 模组存在性与版本通过反射调用 FabricLoader / NeoForge LoadingModList（其次 ModList），最后退化为类资源探测 | common 模块不引入加载器编译依赖；NeoForge 在 mixin 配置选择阶段 `ModList` 尚未发布，`LoadingModList` 是更早的权威来源 |
 | D5 | mixin 用 `@Pseudo` + `require = 0`，版本超出 `[1.6.0, 2.0.0)` 直接跳过 | 目标缺失或方法变化时降级为无补丁；版本范围外不冒险应用 |
 | D6 | 注入用标准 Mixin `@Redirect`（回调声明为 `static`） | `@ModifyExpressionValue` 属于 MixinExtras，不在 Mixin 核心；目标方法是 static，回调必须 static，否则 Mixin 抛 `InvalidInjectionException` 直接崩启动 |
@@ -52,7 +52,7 @@
 | 组件 | 职责 |
 |---|---|
 | `SplitscreenCompat` | 模组常量与启动日志 |
-| `SplitscreenCompatConfig` | 加载/创建 `config/cfx-compat-splitscreen.json`，宽松解析，畸形 JSON 回落默认；进程级缓存 |
+| `SplitscreenCompatConfig` | 加载/创建 `config/controlflex/compat/compat-splitscreen.json`，宽松解析，畸形 JSON 回落默认；进程级缓存 |
 | `Patch` | 补丁登记表：`immersive_aircraft` 的模组 id、显示名与一组 `PatchVariant`；`ownerOf(mixinClassName)` 映射 mixin 类名到具体 `Patch` + `PatchVariant` |
 | `PatchVariant` | 一个版本窗口的适配规则：mixin 子包前缀、兜底探测资源 `probeResource`、版本区间 `[min, max)`；同一 `Patch` 可挂多个互不重叠的变体 |
 | `VersionRange` | 纯数字版本解析与 `[min, max)` 比较，忽略 `+build` 与预发布后缀 |

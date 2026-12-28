@@ -28,7 +28,7 @@ ControlFlex 的分屏输入兼容附加模组 —— 关闭「失焦后暂停」
 
 ## 配置
 
-首次启动会自动创建 `config/cfx-compat-splitscreen.json`：
+首次启动会自动创建 `config/controlflex/compat/compat-splitscreen.json`：
 
 ```json
 {

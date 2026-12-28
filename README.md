@@ -28,7 +28,7 @@ Nothing else is changed: `screen != null` checks, pause handling, rendering and 
 
 ## Configuration
 
-`config/cfx-compat-splitscreen.json` is created with defaults on first launch:
+`config/controlflex/compat/compat-splitscreen.json` is created with defaults on first launch:
 
 ```json
 {

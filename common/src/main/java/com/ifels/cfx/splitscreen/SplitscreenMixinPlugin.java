@@ -16,7 +16,7 @@ import java.util.Set;
  * point. For every mixin in our config that belongs to a {@link PatchVariant}, this plugin
  * checks:</p>
  * <ol>
- *   <li>the patch is enabled in {@code config/cfx-compat-splitscreen.json} (global and per-mod);</li>
+ *   <li>the patch is enabled in {@code config/controlflex/compat/compat-splitscreen.json} (global and per-mod);</li>
  *   <li>the target mod is installed (Fabric/NeoForge lookup, variant resource fallback);</li>
  *   <li>the installed version is inside the variant's verified window.</li>
  * </ol>
