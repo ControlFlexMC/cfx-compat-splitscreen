@@ -24,7 +24,7 @@ Nothing else is changed: `screen != null` checks, pause handling, rendering and 
 * Patches are split into version-windowed `PatchVariant`s: each variant owns a mixin sub-package, its own fallback probe resource and a `[min, max)` version window. One mod can therefore carry different rules for different versions (even when a target class is renamed); only the variant whose window matches applies.
 * `SplitscreenMixinPlugin` decides at startup whether each patch applies: enabled in the config, target mod installed, version inside the supported range. Every decision is logged (`applying …` / `skipping …`).
 * `FocusCompat` evaluates the relaxed check at runtime: an actually focused window always stays active, and an unfocused window only counts as active while the vanilla option **Pause on Lost Focus** is OFF (`pauseOnLostFocus:false` in `options.txt`, toggled in-game with F3+P). With the default option the mod changes nothing.
-* The add-on does not call ControlFlex internally — it is a plain client mod that works with keyboard/mouse splitscreen too. ControlFlex is only recommended so the controller side is present.
+* ControlFlex (0.9.1+) is a required dependency in the loader metadata. The add-on itself does not call ControlFlex classes or its API — it only relies on the vanilla Pause on Lost Focus option — so the patch logic stays independent of ControlFlex internals.
 
 ## Configuration
 
@@ -61,7 +61,7 @@ Filter the log for `cfx_compat_splitscreen`:
 |---|---|
 | Minecraft | 1.21.1 (client only) |
 | Loader | NeoForge 21.1+ / Fabric Loader 0.19.5+ |
-| ControlFlex | 0.9.1+ (recommended, not required) |
+| ControlFlex | 0.9.1+ (required) |
 | Immersive Aircraft | 1.21.1, 1.6.0–1.x (optional; required for that patch) |
 
 ## Limitations

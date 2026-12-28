@@ -30,7 +30,7 @@ side = "CLIENT"
 
 [[dependencies.${mod_id}]]
 modId = "${controlflex_mod_id}"
-mandatory = false
+mandatory = true
 versionRange = "${controlflex_version_range_neoforge}"
 ordering = "AFTER"
 side = "CLIENT"

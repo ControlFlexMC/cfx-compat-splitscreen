@@ -43,7 +43,7 @@
 | D5 | mixin 用 `@Pseudo` + `require = 0`，版本超出 `[1.6.0, 2.0.0)` 直接跳过 | 目标缺失或方法变化时降级为无补丁；版本范围外不冒险应用 |
 | D6 | 注入用标准 Mixin `@Redirect`（回调声明为 `static`） | `@ModifyExpressionValue` 属于 MixinExtras，不在 Mixin 核心；目标方法是 static，回调必须 static，否则 Mixin 抛 `InvalidInjectionException` 直接崩启动 |
 | D7 | 目标类与 IA 方法名在 mixin 注解里直接写 `targets = "immersive_aircraft.client.AircraftInput"`，`@At` 目标指向原版 `isWindowActive()` | Fabric 上 Loom 注解处理器生成 refmap，把 `Lnet/minecraft/client/Minecraft;isWindowActive()Z` 映射为 `Lnet/minecraft/class_310;method_1569()Z`，与 IA 发布 jar 内的 intermediary 调用一致；NeoForge 运行时使用 official 名，无需 refmap |
-| D8 | 由 FML/加载器元数据把 ControlFlex 与 Immersive Aircraft 都声明为可选依赖 | 代码不直接调用 ControlFlex；IA 补丁只在 IA 存在时应用 |
+| D8 | 加载器元数据把 ControlFlex（0.9.1+）声明为**强依赖**；Immersive Aircraft 仍为可选依赖 | 强依赖保证手柄输入来源与整合包依赖关系明确；代码不调用 ControlFlex API，激活仍只看原版选项；IA 补丁只在 IA 存在且版本匹配时应用 |
 
 ## 3. 架构与组件
 

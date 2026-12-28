@@ -24,7 +24,7 @@ ControlFlex 的分屏输入兼容附加模组 —— 关闭「失焦后暂停」
 * 补丁按版本窗口拆成 `PatchVariant`：每个变体拥有自己的 mixin 子包、兜底探测资源和 `[min, max)` 版本区间。同一模组因此可以按版本使用不同适配规则（目标类改名也能覆盖），只有版本落在区间内的变体才会应用。
 * `SplitscreenMixinPlugin` 在启动时决定每个补丁是否应用：配置里已开启、目标模组已安装、版本在支持范围内。每个决定都会写日志（`applying …` / `skipping …`）。
 * `FocusCompat` 在运行时计算放开的判定：窗口真正聚焦时永远保持可用；窗口失焦时，只有原版选项 **失焦后暂停** 处于关闭状态才算可用（`options.txt` 中的 `pauseOnLostFocus:false`，游戏内按 F3+P 切换）。默认选项下本模组不改变任何行为。
-* 本模组不在内部调用 ControlFlex，是一个普通的客户端模组，键鼠分屏同样受益。`recommends` 里列出 ControlFlex 只是为了标明手柄侧的搭档。
+* ControlFlex（0.9.1+）在加载器元数据中是强依赖。本模组自身不调用 ControlFlex 的类或 API，只依赖原版「失焦后暂停」选项，因此补丁逻辑与 ControlFlex 内部实现保持解耦。
 
 ## 配置
 
@@ -61,7 +61,7 @@ ControlFlex 的分屏输入兼容附加模组 —— 关闭「失焦后暂停」
 |---|---|
 | Minecraft | 1.21.1（仅客户端） |
 | 加载器 | NeoForge 21.1+ / Fabric Loader 0.19.5+ |
-| ControlFlex | 0.9.1+（推荐，非必需） |
+| ControlFlex | 0.9.1+（必需） |
 | Immersive Aircraft | 1.21.1，1.6.0–1.x（可选；对应补丁才需要） |
 
 ## 局限
