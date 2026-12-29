@@ -1,12 +1,13 @@
 package com.ifels.cfx.splitscreen;
 
 import java.util.Optional;
+
 /**
  * Loader-neutral mod lookup used by {@link SplitscreenMixinPlugin} while mixins are being applied,
  * before any mod entry point has run.
  *
  * <p>Uses reflection so the common module has no compile-time dependency on Fabric Loader or
- * NeoForge. Falls back to a class-resource probe when neither API is ready yet.</p>
+ * Forge. Falls back to a class-resource probe when neither API is ready yet.</p>
  */
 public final class ModPresence {
 
@@ -21,9 +22,9 @@ public final class ModPresence {
         if (fabric != null) {
             return fabric;
         }
-        Info neoForge = lookupNeoForge(modId);
-        if (neoForge != null) {
-            return neoForge;
+        Info forge = lookupForge(modId);
+        if (forge != null) {
+            return forge;
         }
         return new Info(resourcePresent(probeResource), null, "resource");
     }
@@ -58,41 +59,41 @@ public final class ModPresence {
         }
     }
 
-    private static Info lookupNeoForge(String modId) {
+    private static Info lookupForge(String modId) {
         // During mixin config selection FML may not have published ModList yet; the loading list
         // is the earliest authoritative source and already knows every discovered mod file.
         try {
-            Class<?> loadingApi = Class.forName("net.neoforged.fml.loading.LoadingModList");
+            Class<?> loadingApi = Class.forName("net.minecraftforge.fml.loading.LoadingModList");
             Object loading = loadingApi.getMethod("get").invoke(null);
             if (loading != null) {
                 Object fileInfo = loadingApi.getMethod("getModFileById", String.class).invoke(loading, modId);
                 if (fileInfo == null) {
-                    return new Info(false, null, "neoforge-loading");
+                    return new Info(false, null, "forge-loading");
                 }
-                return new Info(true, neoforgeVersion(fileInfo), "neoforge-loading");
+                return new Info(true, forgeVersion(fileInfo), "forge-loading");
             }
         } catch (Throwable ignored) {
             // Fall through to the regular ModList lookup.
         }
         try {
-            Class<?> modListApi = Class.forName("net.neoforged.fml.ModList");
+            Class<?> modListApi = Class.forName("net.minecraftforge.fml.ModList");
             Object modList = modListApi.getMethod("get").invoke(null);
             if (modList == null) {
                 return null;
             }
             Object fileInfo = modListApi.getMethod("getModFileById", String.class).invoke(modList, modId);
             if (fileInfo == null) {
-                return new Info(false, null, "neoforge");
+                return new Info(false, null, "forge");
             }
-            return new Info(true, neoforgeVersion(fileInfo), "neoforge");
+            return new Info(true, forgeVersion(fileInfo), "forge");
         } catch (Throwable ignored) {
             return null;
         }
     }
 
-    private static String neoforgeVersion(Object fileInfo) {
+    private static String forgeVersion(Object fileInfo) {
         try {
-            Class<?> fileInfoApi = Class.forName("net.neoforged.neoforgespi.language.IModFileInfo");
+            Class<?> fileInfoApi = Class.forName("net.minecraftforge.forgespi.language.IModFileInfo");
             Object value = fileInfoApi.getMethod("versionString").invoke(fileInfo);
             return value == null ? null : value.toString();
         } catch (Throwable ignored) {

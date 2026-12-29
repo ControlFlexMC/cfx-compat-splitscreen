@@ -12,4 +12,4 @@ This add-on patches those mod-specific focus checks so they keep working while t
 
 | Mod | Supported Versions | What Is Patched |
 |---|---|---|
-| Immersive Aircraft | 1.21.1, 1.6.0–1.x | `AircraftInput` and `MouseFlight` input focus checks |
+| Immersive Aircraft | 1.6.0–1.x (1.21.1; on 1.20.1 the 1.5.0 release has no `isWindowActive()` gate and needs no patch) | `AircraftInput` and `MouseFlight` input focus checks |

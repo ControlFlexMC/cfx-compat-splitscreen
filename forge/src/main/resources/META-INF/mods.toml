@@ -1,5 +1,5 @@
 modLoader = "javafml"
-loaderVersion = "${neoforge_loader_range}"
+loaderVersion = "${loader_version_range}"
 license = "${mod_license}"
 
 [[mods]]
@@ -9,15 +9,12 @@ displayName = "${mod_name}"
 authors = "${mod_authors}"
 description = '''${mod_description}'''
 displayTest = "IGNORE_ALL_VERSION"
-
-# Client-only mixins: conditional focus-gate patches, applied by SplitscreenMixinPlugin.
-[[mixins]]
-config = "cfx-compat-splitscreen.neoforge.mixins.json"
+side = "CLIENT"
 
 [[dependencies.${mod_id}]]
-modId = "neoforge"
+modId = "forge"
 mandatory = true
-versionRange = "${neoforge_version_range}"
+versionRange = "${forge_version_range}"
 ordering = "NONE"
 side = "CLIENT"
 
@@ -31,13 +28,6 @@ side = "CLIENT"
 [[dependencies.${mod_id}]]
 modId = "${controlflex_mod_id}"
 mandatory = true
-versionRange = "${controlflex_version_range_neoforge}"
-ordering = "AFTER"
-side = "CLIENT"
-
-[[dependencies.${mod_id}]]
-modId = "${immersive_aircraft_mod_id}"
-mandatory = false
-versionRange = "${immersive_aircraft_version_range_neoforge}"
+versionRange = "${controlflex_version_range_forge}"
 ordering = "AFTER"
 side = "CLIENT"

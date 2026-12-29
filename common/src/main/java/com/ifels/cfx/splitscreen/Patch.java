@@ -14,7 +14,7 @@ import java.util.List;
 public enum Patch {
 
     /**
-     * Immersive Aircraft 1.21.1 (Fabric + NeoForge).
+     * Immersive Aircraft 1.6.0+ (focus-gated input code; introduced after the 1.20.1 line).
      *
      * <p>v1 window {@code 1.6.0 <= x < 2.0.0}: {@code AircraftInput.strength/throttle} and
      * {@code MouseFlight} return early whenever {@code Minecraft.isWindowActive()} is false,

@@ -4,7 +4,7 @@ Splitscreen input compatibility add-on for [ControlFlex](https://www.curseforge.
 
 [中文文档](README_ZH.md)
 
-Supports **NeoForge** and **Fabric** on Minecraft **1.21.1**.
+Supports **Forge** and **Fabric** on Minecraft **1.20.1**.
 
 ## Why a separate mod
 
@@ -14,7 +14,9 @@ Some mods gate their input handling on `Minecraft.isWindowActive()`. Once the wi
 
 | Mod | Tested / supported versions | What is relaxed |
 |---|---|---|
-| Immersive Aircraft | 1.21.1, `1.6.0 <= x < 2.0.0` (verified with 1.8.0) | `AircraftInput.strength` / `throttle`, `MouseFlight.tick` / `yawInput` / `pitchInput`: only the `Minecraft.isWindowActive()` call |
+| Immersive Aircraft | `1.6.0 <= x < 2.0.0` (verified with 1.8.0 on 1.21.1) | `AircraftInput.strength` / `throttle`, `MouseFlight.tick` / `yawInput` / `pitchInput`: only the `Minecraft.isWindowActive()` call |
+
+On the 1.20.1 branch the latest Immersive Aircraft release is 1.5.0, which reads controls directly through `KeyMapping.isDown()` and has no `isWindowActive()` gate. The v1 patch is therefore skipped there (the log shows `skipping …`), and the framework is ready for 1.20.1-specific `PatchVariant`s.
 
 Nothing else is changed: `screen != null` checks, pause handling, rendering and vehicle logic stay untouched.
 
@@ -49,25 +51,25 @@ Filter the log for `cfx_compat_splitscreen`:
 
 ```
 [cfx_compat_splitscreen] mixin plugin loaded — enabled=true, patches={immersive_aircraft=true}
-[cfx_compat_splitscreen] applying AircraftInputFocusMixin for Immersive Aircraft 1.8.0+1.21.1 (source=...) -> immersive_aircraft.client.AircraftInput
-[cfx_compat_splitscreen] applying MouseFlightFocusMixin for Immersive Aircraft 1.8.0+1.21.1 (source=...) -> immersive_aircraft.client.MouseFlight
+[cfx_compat_splitscreen] skipping AircraftInputFocusMixin — Immersive Aircraft version 1.5.0+1.20.1 is outside supported range [1.6.0, 2.0.0)
+[cfx_compat_splitscreen] skipping MouseFlightFocusMixin — Immersive Aircraft version 1.5.0+1.20.1 is outside supported range [1.6.0, 2.0.0)
 ```
 
-`skipping …` lines explain why a patch did not apply (disabled in config, mod absent, unsupported version).
+When a target version is inside its window the lines read `applying …`; `skipping …` lines explain why a patch did not apply (disabled in config, mod absent, unsupported version).
 
 ## Requirements
 
 | | |
 |---|---|
-| Minecraft | 1.21.1 (client only) |
-| Loader | NeoForge 21.1+ / Fabric Loader 0.19.5+ |
+| Minecraft | 1.20.1 (client only) |
+| Loader | Forge 47+ / Fabric Loader 0.15.11+ |
 | ControlFlex | 0.9.1+ (required) |
-| Immersive Aircraft | 1.21.1, 1.6.0–1.x (optional; required for that patch) |
+| Immersive Aircraft | 1.6.0–1.x (optional; 1.20.1's 1.5.0 has no focus gate and needs no patch) |
 
 ## Limitations
 
 * Only the listed mods are patched. Mods that read raw GLFW state (`glfwGetKey`) or listen to GLFW focus events directly are out of scope, and mods that call `isWindowActive()` for non-input reasons are intentionally not touched.
-* Immersive Aircraft's `KeyboardHandlerMixin` (Ctrl + number seat switching) is not patched; that hotkey still needs a focused window.
+* On 1.21.1 builds, Immersive Aircraft's `KeyboardHandlerMixin` (Ctrl + number seat switching) is not patched; that hotkey still needs a focused window.
 * Upstream fixes are preferred. If Immersive Aircraft relaxes its own focus check, this patch can simply be turned off.
 * A game restart is required after editing the config or installing/removing the target mod so the mixins are re-evaluated.
 
@@ -75,7 +77,7 @@ Filter the log for `cfx_compat_splitscreen`:
 
 ```
 common/     shared config, decision rules, mod lookup, conditional mixin plugin and patches
-neoforge/   @Mod entry, neoforge.mods.toml, pack.mcmeta, NeoForge mixin config
+forge/      @Mod entry, mods.toml, pack.mcmeta, Forge mixin setup
 fabric/     ClientModInitializer entry, fabric.mod.json
 tools/      per-loader build + deploy scripts
 ```
@@ -85,12 +87,12 @@ Only the entry point, mod metadata and mixin config differ per loader; the patch
 ## Building
 
 ```bash
-./gradlew :neoforge:build   # jar in neoforge/build/libs/
+./gradlew :forge:build      # jar in forge/build/libs/
 ./gradlew :fabric:build     # jar in fabric/build/libs/
 ./gradlew test              # shared unit tests, run on both loaders
 
-tools/build-neoforge.sh     # build + deploy NeoForge jar to $MC_1_21_1_NEOFORGE_PATH/mods
-tools/build-fabric.sh       # build + deploy Fabric jar to $MC_1_21_1_FABRIC_PATH/mods
+tools/build-forge.sh        # build + deploy Forge jar to $MC_1_20_1_FORGE_PATH/mods
+tools/build-fabric.sh       # build + deploy Fabric jar to $MC_1_20_1_FABRIC_PATH/mods
 ```
 
-`MC_1_21_1_NEOFORGE_PATH` / `MC_1_21_1_FABRIC_PATH` point at the instance's `minecraft` game directory. `--release` adds a copy to `$RELEASE_DEPLOY_PATH`; `--clean` runs `clean` first.
+`MC_1_20_1_FORGE_PATH` / `MC_1_20_1_FABRIC_PATH` point at the instance's `minecraft` game directory. `--release` adds a copy to `$RELEASE_DEPLOY_PATH`; `--clean` runs `clean` first.

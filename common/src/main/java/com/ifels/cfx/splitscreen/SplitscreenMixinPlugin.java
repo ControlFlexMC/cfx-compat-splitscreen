@@ -17,7 +17,7 @@ import java.util.Set;
  * checks:</p>
  * <ol>
  *   <li>the patch is enabled in {@code config/controlflex/compat/compat-splitscreen.json} (global and per-mod);</li>
- *   <li>the target mod is installed (Fabric/NeoForge lookup, variant resource fallback);</li>
+ *   <li>the target mod is installed (Fabric/Forge lookup, variant resource fallback);</li>
  *   <li>the installed version is inside the variant's verified window.</li>
  * </ol>
  *

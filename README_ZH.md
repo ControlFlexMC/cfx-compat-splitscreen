@@ -4,7 +4,7 @@ ControlFlex 的分屏输入兼容附加模组 —— 关闭「失焦后暂停」
 
 [English](README.md)
 
-支持 Minecraft **1.21.1** 的 **NeoForge** 与 **Fabric**。
+支持 Minecraft **1.20.1** 的 **Forge** 与 **Fabric**。
 
 ## 为什么单独做成模组
 
@@ -14,7 +14,9 @@ ControlFlex 的分屏输入兼容附加模组 —— 关闭「失焦后暂停」
 
 | 模组 | 测试 / 支持版本 | 放开的判定 |
 |---|---|---|
-| Immersive Aircraft | 1.21.1，`1.6.0 <= x < 2.0.0`（已用 1.8.0 验证） | `AircraftInput.strength` / `throttle`、`MouseFlight.tick` / `yawInput` / `pitchInput`：只改其中的 `Minecraft.isWindowActive()` 调用 |
+| Immersive Aircraft | `1.6.0 <= x < 2.0.0`（已在 1.21.1 用 1.8.0 验证） | `AircraftInput.strength` / `throttle`、`MouseFlight.tick` / `yawInput` / `pitchInput`：只改其中的 `Minecraft.isWindowActive()` 调用 |
+
+在 1.20.1 线上 Immersive Aircraft 最新版本是 1.5.0，它直接通过 `KeyMapping.isDown()` 读输入，没有 `isWindowActive()` 门控。因此该线 v1 补丁会被跳过（日志显示 `skipping …`），框架保持就绪，可随时新增针对 1.20.1 的 `PatchVariant`。
 
 其它逻辑一律不动：`screen != null` 判定、暂停处理、渲染和载具逻辑保持原样。
 
@@ -49,25 +51,25 @@ ControlFlex 的分屏输入兼容附加模组 —— 关闭「失焦后暂停」
 
 ```
 [cfx_compat_splitscreen] mixin plugin loaded — enabled=true, patches={immersive_aircraft=true}
-[cfx_compat_splitscreen] applying AircraftInputFocusMixin for Immersive Aircraft 1.8.0+1.21.1 (source=...) -> immersive_aircraft.client.AircraftInput
-[cfx_compat_splitscreen] applying MouseFlightFocusMixin for Immersive Aircraft 1.8.0+1.21.1 (source=...) -> immersive_aircraft.client.MouseFlight
+[cfx_compat_splitscreen] skipping AircraftInputFocusMixin — Immersive Aircraft version 1.5.0+1.20.1 is outside supported range [1.6.0, 2.0.0)
+[cfx_compat_splitscreen] skipping MouseFlightFocusMixin — Immersive Aircraft version 1.5.0+1.20.1 is outside supported range [1.6.0, 2.0.0)
 ```
 
-出现 `skipping …` 时，后面的原因会说明是配置关闭、模组未安装还是版本超出范围。
+目标版本落在区间内时会显示 `applying …`；出现 `skipping …` 时，后面的原因会说明是配置关闭、模组未安装还是版本超出范围。
 
 ## 环境要求
 
 | | |
 |---|---|
-| Minecraft | 1.21.1（仅客户端） |
-| 加载器 | NeoForge 21.1+ / Fabric Loader 0.19.5+ |
+| Minecraft | 1.20.1（仅客户端） |
+| 加载器 | Forge 47+ / Fabric Loader 0.15.11+ |
 | ControlFlex | 0.9.1+（必需） |
-| Immersive Aircraft | 1.21.1，1.6.0–1.x（可选；对应补丁才需要） |
+| Immersive Aircraft | 1.6.0–1.x（可选；1.20.1 的 1.5.0 没有焦点门控，无需补丁） |
 
 ## 局限
 
 * 只修补列出名单中的模组。直接读取 GLFW 状态（`glfwGetKey`）或监听 GLFW 焦点回调的模组覆盖不到；`isWindowActive()` 用于非输入用途的模组也有意不改。
-* Immersive Aircraft 的 `KeyboardHandlerMixin`（Ctrl + 数字换座位）未修补，该热键仍需要窗口处于聚焦状态。
+* 在 1.21.1 构建中，Immersive Aircraft 的 `KeyboardHandlerMixin`（Ctrl + 数字换座位）未修补，该热键仍需要窗口处于聚焦状态。
 * 优先推动上游修复。如果 Immersive Aircraft 自行放宽焦点判定，关闭对应补丁即可。
 * 修改配置或增删目标模组后需要重启游戏，mixin 才会重新判定。
 
@@ -75,7 +77,7 @@ ControlFlex 的分屏输入兼容附加模组 —— 关闭「失焦后暂停」
 
 ```
 common/     共用：配置、判定规则、模组探测、条件加载插件与补丁 mixin
-neoforge/   @Mod 入口、neoforge.mods.toml、pack.mcmeta、NeoForge mixin 配置
+forge/      @Mod 入口、mods.toml、pack.mcmeta、Forge mixin 配置
 fabric/     ClientModInitializer 入口、fabric.mod.json
 tools/      分加载器构建与部署脚本
 ```
@@ -85,12 +87,12 @@ tools/      分加载器构建与部署脚本
 ## 构建
 
 ```bash
-./gradlew :neoforge:build   # 产物在 neoforge/build/libs/
+./gradlew :forge:build      # 产物在 forge/build/libs/
 ./gradlew :fabric:build     # 产物在 fabric/build/libs/
 ./gradlew test              # 共用单测，两个加载器子项目各跑一遍
 
-tools/build-neoforge.sh     # 构建并部署到 $MC_1_21_1_NEOFORGE_PATH/mods
-tools/build-fabric.sh       # 构建并部署到 $MC_1_21_1_FABRIC_PATH/mods
+tools/build-forge.sh        # 构建并部署到 $MC_1_20_1_FORGE_PATH/mods
+tools/build-fabric.sh       # 构建并部署到 $MC_1_20_1_FABRIC_PATH/mods
 ```
 
-`MC_1_21_1_NEOFORGE_PATH` / `MC_1_21_1_FABRIC_PATH` 指向实例的 `minecraft` 游戏目录。`--release` 额外复制到 `$RELEASE_DEPLOY_PATH`；`--clean` 先执行 clean。
+`MC_1_20_1_FORGE_PATH` / `MC_1_20_1_FABRIC_PATH` 指向实例的 `minecraft` 游戏目录。`--release` 额外复制到 `$RELEASE_DEPLOY_PATH`；`--clean` 先执行 clean。

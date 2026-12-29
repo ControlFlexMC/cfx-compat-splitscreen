@@ -1,0 +1,117 @@
+plugins {
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+base {
+    archivesName = 'cfx-compat-splitscreen'
+}
+
+version = "${mod_version}-mc${minecraft_version}-forge"
+group = maven_group
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
+}
+
+mixin {
+    add sourceSets.main, 'cfx_compat_splitscreen.refmap.json'
+    config 'cfx-compat-splitscreen.mixins.json'
+}
+
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+
+    runs {
+        client {
+            client()
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+// The patches live in common/ and are loader-agnostic: the config, decision rule and target-mod
+// mixins are identical on both loaders. Only this subproject's entry point, mods.toml, pack.mcmeta
+// and Forge mixin setup are loader-specific.
+sourceSets {
+    main {
+        java.srcDir(rootProject.file('common/src/main/java'))
+        resources.srcDir(rootProject.file('common/src/main/resources'))
+    }
+    test {
+        java.srcDir(rootProject.file('common/src/test/java'))
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Minecraft bundles Gson at runtime; declare it so the config parser compiles here too.
+    compileOnly 'com.google.code.gson:gson:2.10.1'
+
+    annotationProcessor "org.spongepowered:mixin:${mixin_processor_version}:processor"
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testImplementation 'com.google.code.gson:gson:2.10.1'
+    // Forge's legacy compile classpath pins slf4j-api 1.8 while log4j-slf4j2-impl needs 2.x;
+    // tests touch classes with a static Logger, so keep a matching SLF4J API on the test runtime.
+    testRuntimeOnly 'org.slf4j:slf4j-api:2.0.1'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('compileTestJava', JavaCompile).configure {
+    classpath += sourceSets.main.compileClasspath
+}
+
+tasks.named('test', Test).configure {
+    useJUnitPlatform()
+    classpath += sourceSets.main.compileClasspath
+}
+
+processResources {
+    // Only this loader's own metadata is expanded; common/ resources are copied verbatim so
+    // both jars carry the same mixin config and language-independent assets.
+    def expandProps = [
+        'mod_id'                                 : mod_id,
+        'mod_name'                               : mod_name,
+        'mod_version'                            : mod_version,
+        'mod_authors'                            : mod_authors,
+        'mod_license'                            : mod_license,
+        'mod_description'                        : mod_description,
+        'minecraft_version'                      : minecraft_version,
+        'minecraft_version_range'                : minecraft_version_range,
+        'forge_version'                          : forge_version,
+        'forge_version_range'                    : forge_version_range,
+        'loader_version_range'                   : loader_version_range,
+        'java_version'                           : java_version,
+        'controlflex_mod_id'                     : controlflex_mod_id,
+        'controlflex_version_range_forge'        : controlflex_version_range_forge,
+    ]
+
+    filesMatching(['pack.mcmeta', 'META-INF/mods.toml']) {
+        expand expandProps
+    }
+
+    inputs.properties(expandProps)
+}
+
+jar {
+    manifest {
+        attributes([
+            'MixinConfigs': 'cfx-compat-splitscreen.mixins.json'
+        ])
+    }
+
+    from(rootProject.file('LICENSE')) { rename { "${it}_${mod_id}" } }
+    finalizedBy 'reobfJar'
+}
