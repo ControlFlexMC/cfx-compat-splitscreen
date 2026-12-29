@@ -28,54 +28,49 @@ class SplitscreenCompatConfigTest {
     }
 
     @Test
-    void defaultsEnableEverything() {
+    void defaultsAreEnabledWithNoPatches() {
         SplitscreenCompatConfig config = SplitscreenCompatConfig.defaults();
         assertTrue(config.enabled());
-        assertTrue(config.isPatchEnabled(Patch.IMMERSIVE_AIRCRAFT));
-        assertTrue(config.patchStates().containsKey("immersive_aircraft"));
+        assertTrue(config.patchStates().isEmpty());
     }
 
     @Test
-    void globalSwitchDisablesAllPatches() {
+    void globalSwitchDisablesEverything() {
         SplitscreenCompatConfig config = SplitscreenCompatConfig.fromJson("{\"enabled\": false}");
         assertFalse(config.enabled());
-        assertFalse(config.isPatchEnabled(Patch.IMMERSIVE_AIRCRAFT));
+        assertTrue(config.patchStates().isEmpty());
     }
 
     @Test
-    void perModSwitchDisablesOnlyThatPatch() {
+    void unknownPatchKeysAreIgnored() {
         SplitscreenCompatConfig config = SplitscreenCompatConfig.fromJson(
-                "{\"enabled\": true, \"patches\": {\"immersive_aircraft\": false}}");
+                "{\"enabled\": true, \"patches\": {\"some_future_mod\": false}}");
         assertTrue(config.enabled());
-        assertFalse(config.isPatchEnabled(Patch.IMMERSIVE_AIRCRAFT));
-    }
-
-    @Test
-    void missingOrUnknownKeysKeepDefaults() {
-        SplitscreenCompatConfig config = SplitscreenCompatConfig.fromJson(
-                "{\"patches\": {\"some_future_mod\": false}}");
-        assertTrue(config.enabled());
-        assertTrue(config.isPatchEnabled(Patch.IMMERSIVE_AIRCRAFT));
+        assertFalse(config.patchStates().containsKey("some_future_mod"));
+        assertTrue(config.patchStates().isEmpty());
     }
 
     @Test
     void malformedJsonFallsBackToDefaults() {
         SplitscreenCompatConfig config = SplitscreenCompatConfig.fromJson("{not json");
         assertTrue(config.enabled());
-        assertTrue(config.isPatchEnabled(Patch.IMMERSIVE_AIRCRAFT));
+        assertTrue(config.patchStates().isEmpty());
 
         SplitscreenCompatConfig nonObject = SplitscreenCompatConfig.fromJson("[1, 2, 3]");
         assertTrue(nonObject.enabled());
-        assertTrue(nonObject.isPatchEnabled(Patch.IMMERSIVE_AIRCRAFT));
+        assertTrue(nonObject.patchStates().isEmpty());
     }
 
     @Test
     void roundTripsThroughPrettyJson() {
-        SplitscreenCompatConfig original = SplitscreenCompatConfig.fromJson(
-                "{\"enabled\": true, \"patches\": {\"immersive_aircraft\": false}}");
-        SplitscreenCompatConfig parsed = SplitscreenCompatConfig.fromJson(original.toPrettyJson());
-        assertTrue(parsed.enabled());
-        assertFalse(parsed.isPatchEnabled(Patch.IMMERSIVE_AIRCRAFT));
+        SplitscreenCompatConfig original = SplitscreenCompatConfig.fromJson("{\"enabled\": false}");
+        String json = original.toPrettyJson();
+        assertTrue(json.contains("\"enabled\": false"));
+        assertTrue(json.contains("\"patches\": {}"));
+
+        SplitscreenCompatConfig parsed = SplitscreenCompatConfig.fromJson(json);
+        assertFalse(parsed.enabled());
+        assertTrue(parsed.patchStates().isEmpty());
     }
 
     @Test
@@ -85,22 +80,20 @@ class SplitscreenCompatConfigTest {
 
         assertTrue(Files.exists(file));
         assertTrue(config.enabled());
-        assertTrue(config.isPatchEnabled(Patch.IMMERSIVE_AIRCRAFT));
+        assertTrue(config.patchStates().isEmpty());
 
         String written = Files.readString(file, StandardCharsets.UTF_8);
-        assertTrue(written.contains("\"immersive_aircraft\": true"));
         assertTrue(written.contains("\"enabled\": true"));
+        assertTrue(written.contains("\"patches\": {}"));
     }
 
     @Test
     void existingFileIsRead(@TempDir Path dir) throws Exception {
         Path file = dir.resolve(SplitscreenCompatConfig.FILE_NAME);
-        Files.writeString(file,
-                "{\"enabled\": true, \"patches\": {\"immersive_aircraft\": false}}",
-                StandardCharsets.UTF_8);
+        Files.writeString(file, "{\"enabled\": false}", StandardCharsets.UTF_8);
 
         SplitscreenCompatConfig config = SplitscreenCompatConfig.loadOrCreate(file);
-        assertTrue(config.enabled());
-        assertFalse(config.isPatchEnabled(Patch.IMMERSIVE_AIRCRAFT));
+        assertFalse(config.enabled());
+        assertTrue(config.patchStates().isEmpty());
     }
 }

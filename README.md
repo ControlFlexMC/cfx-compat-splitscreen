@@ -12,11 +12,7 @@ Some mods gate their input handling on `Minecraft.isWindowActive()`. Once the wi
 
 ## Supported patches
 
-| Mod | Tested / supported versions | What is relaxed |
-|---|---|---|
-| Immersive Aircraft | `1.6.0 <= x < 2.0.0` (verified with 1.8.0 on 1.21.1) | `AircraftInput.strength` / `throttle`, `MouseFlight.tick` / `yawInput` / `pitchInput`: only the `Minecraft.isWindowActive()` call |
-
-On the 1.20.1 branch the latest Immersive Aircraft release is 1.5.0, which reads controls directly through `KeyMapping.isDown()` and has no `isWindowActive()` gate. The v1 patch is therefore skipped there (the log shows `skipping …`), and the framework is ready for 1.20.1-specific `PatchVariant`s.
+No target-mod patches are registered on the 1.20.1 branch yet. The framework (version-windowed `Patch` / `PatchVariant` registry, config, mixin plugin and `FocusCompat`) is in place; new 1.20.1 targets are added by declaring a `Patch` constant and its mixins without touching the loader or plugin code.
 
 Nothing else is changed: `screen != null` checks, pause handling, rendering and vehicle logic stay untouched.
 
@@ -24,7 +20,7 @@ Nothing else is changed: `screen != null` checks, pause handling, rendering and 
 
 * Every patch is a client mixin against the target mod's class, with `@Pseudo` and `require = 0` so a missing or changed method disables the injection instead of crashing.
 * Patches are split into version-windowed `PatchVariant`s: each variant owns a mixin sub-package, its own fallback probe resource and a `[min, max)` version window. One mod can therefore carry different rules for different versions (even when a target class is renamed); only the variant whose window matches applies.
-* `SplitscreenMixinPlugin` decides at startup whether each patch applies: enabled in the config, target mod installed, version inside the supported range. Every decision is logged (`applying …` / `skipping …`).
+* Once a patch registers its mixin config, `SplitscreenMixinPlugin` decides at startup whether each patch applies: enabled in the config, target mod installed, version inside the supported range. Every decision is logged (`applying …` / `skipping …`).
 * `FocusCompat` evaluates the relaxed check at runtime: an actually focused window always stays active, and an unfocused window only counts as active while the vanilla option **Pause on Lost Focus** is OFF (`pauseOnLostFocus:false` in `options.txt`, toggled in-game with F3+P). With the default option the mod changes nothing.
 * ControlFlex (0.9.1+) is a required dependency in the loader metadata. The add-on itself does not call ControlFlex classes or its API — it only relies on the vanilla Pause on Lost Focus option — so the patch logic stays independent of ControlFlex internals.
 
@@ -35,9 +31,7 @@ Nothing else is changed: `screen != null` checks, pause handling, rendering and 
 ```json
 {
   "enabled": true,
-  "patches": {
-    "immersive_aircraft": true
-  }
+  "patches": {}
 }
 ```
 
@@ -50,12 +44,10 @@ Nothing else is changed: `screen != null` checks, pause handling, rendering and 
 Filter the log for `cfx_compat_splitscreen`:
 
 ```
-[cfx_compat_splitscreen] mixin plugin loaded — enabled=true, patches={immersive_aircraft=true}
-[cfx_compat_splitscreen] skipping AircraftInputFocusMixin — Immersive Aircraft version 1.5.0+1.20.1 is outside supported range [1.6.0, 2.0.0)
-[cfx_compat_splitscreen] skipping MouseFlightFocusMixin — Immersive Aircraft version 1.5.0+1.20.1 is outside supported range [1.6.0, 2.0.0)
+[cfx_compat_splitscreen] Forge entry ready — config enabled=true, patches={}; patches only activate while Pause on Lost Focus is OFF
 ```
 
-When a target version is inside its window the lines read `applying …`; `skipping …` lines explain why a patch did not apply (disabled in config, mod absent, unsupported version).
+Once patches are registered, applying ones log `applying …`; `skipping …` lines explain why a patch did not apply (disabled in config, mod absent, unsupported version).
 
 ## Requirements
 
@@ -64,13 +56,10 @@ When a target version is inside its window the lines read `applying …`; `skipp
 | Minecraft | 1.20.1 (client only) |
 | Loader | Forge 47+ / Fabric Loader 0.15.11+ |
 | ControlFlex | 0.9.1+ (required) |
-| Immersive Aircraft | 1.6.0–1.x (optional; 1.20.1's 1.5.0 has no focus gate and needs no patch) |
 
 ## Limitations
 
 * Only the listed mods are patched. Mods that read raw GLFW state (`glfwGetKey`) or listen to GLFW focus events directly are out of scope, and mods that call `isWindowActive()` for non-input reasons are intentionally not touched.
-* On 1.21.1 builds, Immersive Aircraft's `KeyboardHandlerMixin` (Ctrl + number seat switching) is not patched; that hotkey still needs a focused window.
-* Upstream fixes are preferred. If Immersive Aircraft relaxes its own focus check, this patch can simply be turned off.
 * A game restart is required after editing the config or installing/removing the target mod so the mixins are re-evaluated.
 
 ## Project layout

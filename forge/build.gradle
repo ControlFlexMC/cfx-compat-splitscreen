@@ -13,11 +13,6 @@ java {
     toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
 }
 
-mixin {
-    add sourceSets.main, 'cfx_compat_splitscreen.refmap.json'
-    config 'cfx-compat-splitscreen.mixins.json'
-}
-
 legacyForge {
     version = "${minecraft_version}-${forge_version}"
 
@@ -106,12 +101,6 @@ processResources {
 }
 
 jar {
-    manifest {
-        attributes([
-            'MixinConfigs': 'cfx-compat-splitscreen.mixins.json'
-        ])
-    }
-
     from(rootProject.file('LICENSE')) { rename { "${it}_${mod_id}" } }
     finalizedBy 'reobfJar'
 }

@@ -14,12 +14,6 @@ java {
 }
 
 loom {
-    mixin {
-        // Same refmap name the common mixin config declares; the Annotation Processor fills it
-        // with exposed -> intermediary mappings so the third-party target's vanilla calls resolve.
-        defaultRefmapName = 'cfx_compat_splitscreen.refmap.json'
-    }
-
     runs {
         client {
             client()
