@@ -4,7 +4,7 @@ Splitscreen input compatibility add-on for [ControlFlex](https://www.curseforge.
 
 [中文文档](README_ZH.md)
 
-Supports **NeoForge** and **Fabric** on Minecraft **1.21.1**.
+Supports **NeoForge** and **Fabric** on Minecraft **26.3**.
 
 ## Why a separate mod
 
@@ -14,7 +14,7 @@ Some mods gate their input handling on `Minecraft.isWindowActive()`. Once the wi
 
 | Mod | Tested / supported versions | What is relaxed |
 |---|---|---|
-| Immersive Aircraft | 1.21.1, `1.6.0 <= x < 2.0.0` (verified with 1.8.0) | `AircraftInput.strength` / `throttle`, `MouseFlight.tick` / `yawInput` / `pitchInput`: only the `Minecraft.isWindowActive()` call |
+| Immersive Aircraft | 26.3, `1.6.0 <= x < 2.0.0` (verified with 1.8.0+26.3) | `AircraftInput.strength` / `throttle`, `MouseFlight.tick` / `yawInput` / `pitchInput`: only the `Minecraft.isWindowActive()` call |
 
 Nothing else is changed: `screen != null` checks, pause handling, rendering and vehicle logic stay untouched.
 
@@ -49,8 +49,8 @@ Filter the log for `cfx_compat_splitscreen`:
 
 ```
 [cfx_compat_splitscreen] mixin plugin loaded — enabled=true, patches={immersive_aircraft=true}
-[cfx_compat_splitscreen] applying AircraftInputFocusMixin for Immersive Aircraft 1.8.0+1.21.1 (source=...) -> immersive_aircraft.client.AircraftInput
-[cfx_compat_splitscreen] applying MouseFlightFocusMixin for Immersive Aircraft 1.8.0+1.21.1 (source=...) -> immersive_aircraft.client.MouseFlight
+[cfx_compat_splitscreen] applying AircraftInputFocusMixin for Immersive Aircraft 1.8.0+26.3 (source=...) -> immersive_aircraft.client.AircraftInput
+[cfx_compat_splitscreen] applying MouseFlightFocusMixin for Immersive Aircraft 1.8.0+26.3 (source=...) -> immersive_aircraft.client.MouseFlight
 ```
 
 `skipping …` lines explain why a patch did not apply (disabled in config, mod absent, unsupported version).
@@ -59,10 +59,11 @@ Filter the log for `cfx_compat_splitscreen`:
 
 | | |
 |---|---|
-| Minecraft | 1.21.1 (client only) |
-| Loader | NeoForge 21.1+ / Fabric Loader 0.19.5+ |
+| Minecraft | 26.3 (client only) |
+| Java | 25 |
+| Loader | NeoForge 26.3.0.76+ / Fabric Loader 0.20.1+ |
 | ControlFlex | 0.9.1+ (required) |
-| Immersive Aircraft | 1.21.1, 1.6.0–1.x (optional; required for that patch) |
+| Immersive Aircraft | 26.3, 1.6.0–1.x (optional; required for that patch) |
 
 ## Limitations
 
@@ -89,8 +90,8 @@ Only the entry point, mod metadata and mixin config differ per loader; the patch
 ./gradlew :fabric:build     # jar in fabric/build/libs/
 ./gradlew test              # shared unit tests, run on both loaders
 
-tools/build-neoforge.sh     # build + deploy NeoForge jar to $MC_1_21_1_NEOFORGE_PATH/mods
-tools/build-fabric.sh       # build + deploy Fabric jar to $MC_1_21_1_FABRIC_PATH/mods
+tools/build-neoforge.sh     # build + deploy NeoForge jar to $MC_26_3_NEOFORGE_PATH/mods
+tools/build-fabric.sh       # build + deploy Fabric jar to $MC_26_3_FABRIC_PATH/mods
 ```
 
-`MC_1_21_1_NEOFORGE_PATH` / `MC_1_21_1_FABRIC_PATH` point at the instance's `minecraft` game directory. `--release` adds a copy to `$RELEASE_DEPLOY_PATH`; `--clean` runs `clean` first.
+The instance env var name follows the Minecraft version (`26.3` → `MC_26_3_<LOADER>_PATH`). `MC_26_3_NEOFORGE_PATH` / `MC_26_3_FABRIC_PATH` point at the instance's `minecraft` game directory. The 26.x Fabric build skips Loom (the game is unobfuscated) and downloads the Mojang client jar directly for compilation. `--release` adds a copy to `$RELEASE_DEPLOY_PATH`; `--clean` runs `clean` first.

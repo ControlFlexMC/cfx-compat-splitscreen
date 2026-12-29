@@ -2,8 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.ifels.cfx.splitscreen.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "refmap": "cfx_compat_splitscreen.refmap.json",
+  "compatibilityLevel": "JAVA_25",
   "plugin": "com.ifels.cfx.splitscreen.SplitscreenMixinPlugin",
   "client": [
     "immersiveaircraft.v1.AircraftInputFocusMixin",

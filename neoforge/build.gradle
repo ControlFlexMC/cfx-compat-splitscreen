@@ -50,10 +50,11 @@ repositories {
 
 dependencies {
     // Minecraft bundles Gson at runtime; declare it so the config parser compiles here too.
-    compileOnly 'com.google.code.gson:gson:2.10.1'
+    compileOnly 'com.google.code.gson:gson:2.13.2'
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
-    testImplementation 'com.google.code.gson:gson:2.10.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+    testImplementation 'com.google.code.gson:gson:2.13.2'
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -71,7 +72,7 @@ tasks.named('test', Test).configure {
 
 processResources {
     // Only this loader's own metadata is expanded; common/ resources are copied verbatim so
-    // both jars carry identical mixin configs (minus the loader-specific refmap/plugin keys).
+    // both jars carry identical mixin configs (minus the loader-specific plugin keys).
     def expandProps = [
         'mod_id'                              : mod_id,
         'mod_name'                            : mod_name,
