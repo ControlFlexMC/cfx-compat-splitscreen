@@ -4,7 +4,7 @@ ControlFlex 的分屏输入兼容附加模组 —— 关闭「失焦后暂停」
 
 [English](README.md)
 
-支持 Minecraft **26.3** 的 **NeoForge** 与 **Fabric**。
+支持 Minecraft **26.2** 的 **NeoForge** 与 **Fabric**。
 
 ## 为什么单独做成模组
 
@@ -14,7 +14,7 @@ ControlFlex 的分屏输入兼容附加模组 —— 关闭「失焦后暂停」
 
 | 模组 | 测试 / 支持版本 | 放开的判定 |
 |---|---|---|
-| Immersive Aircraft | 26.3，`1.6.0 <= x < 2.0.0`（已用 1.8.0+26.3 验证） | `AircraftInput.strength` / `throttle`、`MouseFlight.tick` / `yawInput` / `pitchInput`：只改其中的 `Minecraft.isWindowActive()` 调用 |
+| Immersive Aircraft | 26.2，`1.6.0 <= x < 2.0.0`（已用 1.8.0+26.2 验证） | `AircraftInput.strength` / `throttle`、`MouseFlight.tick` / `yawInput` / `pitchInput`：只改其中的 `Minecraft.isWindowActive()` 调用 |
 
 其它逻辑一律不动：`screen != null` 判定、暂停处理、渲染和载具逻辑保持原样。
 
@@ -49,8 +49,8 @@ ControlFlex 的分屏输入兼容附加模组 —— 关闭「失焦后暂停」
 
 ```
 [cfx_compat_splitscreen] mixin plugin loaded — enabled=true, patches={immersive_aircraft=true}
-[cfx_compat_splitscreen] applying AircraftInputFocusMixin for Immersive Aircraft 1.8.0+26.3 (source=...) -> immersive_aircraft.client.AircraftInput
-[cfx_compat_splitscreen] applying MouseFlightFocusMixin for Immersive Aircraft 1.8.0+26.3 (source=...) -> immersive_aircraft.client.MouseFlight
+[cfx_compat_splitscreen] applying AircraftInputFocusMixin for Immersive Aircraft 1.8.0+26.2 (source=...) -> immersive_aircraft.client.AircraftInput
+[cfx_compat_splitscreen] applying MouseFlightFocusMixin for Immersive Aircraft 1.8.0+26.2 (source=...) -> immersive_aircraft.client.MouseFlight
 ```
 
 出现 `skipping …` 时，后面的原因会说明是配置关闭、模组未安装还是版本超出范围。
@@ -59,11 +59,11 @@ ControlFlex 的分屏输入兼容附加模组 —— 关闭「失焦后暂停」
 
 | | |
 |---|---|
-| Minecraft | 26.3（仅客户端） |
+| Minecraft | 26.2（仅客户端） |
 | Java | 25 |
-| 加载器 | NeoForge 26.3.0.76+ / Fabric Loader 0.20.1+ |
+| 加载器 | NeoForge 26.2.0+ / Fabric Loader 0.20.1+ |
 | ControlFlex | 0.9.1+（必需） |
-| Immersive Aircraft | 26.3，1.6.0–1.x（可选；对应补丁才需要） |
+| Immersive Aircraft | 26.2，1.6.0–1.x（可选；对应补丁才需要） |
 
 ## 局限
 
@@ -90,8 +90,8 @@ tools/      分加载器构建与部署脚本
 ./gradlew :fabric:build     # 产物在 fabric/build/libs/
 ./gradlew test              # 共用单测，两个加载器子项目各跑一遍
 
-tools/build-neoforge.sh     # 构建并部署到 $MC_26_3_NEOFORGE_PATH/mods
-tools/build-fabric.sh       # 构建并部署到 $MC_26_3_FABRIC_PATH/mods
+tools/build-neoforge.sh     # 构建并部署到 $MC_26_2_NEOFORGE_PATH/mods
+tools/build-fabric.sh       # 构建并部署到 $MC_26_2_FABRIC_PATH/mods
 ```
 
-实例环境变量名按 MC 版本推导（`26.3` → `MC_26_3_<LOADER>_PATH`）。`MC_26_3_NEOFORGE_PATH` / `MC_26_3_FABRIC_PATH` 指向实例的 `minecraft` 游戏目录。26.x 的 Fabric 构建不使用 Loom（游戏无混淆），直接下载 Mojang 官方 client jar 编译。`--release` 额外复制到 `$RELEASE_DEPLOY_PATH`；`--clean` 先执行 clean。
+实例环境变量名按 MC 版本推导（`26.2` → `MC_26_2_<LOADER>_PATH`）。`MC_26_2_NEOFORGE_PATH` / `MC_26_2_FABRIC_PATH` 指向实例的 `minecraft` 游戏目录。26.x 的 Fabric 构建不使用 Loom（游戏无混淆），直接下载 Mojang 官方 client jar 编译。`--release` 额外复制到 `$RELEASE_DEPLOY_PATH`；`--clean` 先执行 clean。
