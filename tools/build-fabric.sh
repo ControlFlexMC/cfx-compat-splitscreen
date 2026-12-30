@@ -9,7 +9,7 @@
 #   ./tools/build-fabric.sh --clean
 #
 # Environment:
-#   MC_<mc>_FABRIC_PATH  instance dir (26.2 -> MC_26_2_FABRIC_PATH);
+#   MC_<mc>_FABRIC_PATH  instance dir (26.1.2 -> MC_26_1_2_FABRIC_PATH);
 #                           unset -> skip instance deploy (WARNING)
 #   RELEASE_DEPLOY_PATH    extra copy dest on --release; unset -> WARNING
 #
@@ -36,7 +36,7 @@ done
 
 mod_version=$(grep -E '^mod_version=' gradle.properties | cut -d= -f2)
 mc_ver=$(grep -E '^minecraft_version=' gradle.properties | cut -d= -f2)
-# Instance env var follows the MC version: 26.2 -> MC_26_2_<LOADER>_PATH
+# Instance env var follows the MC version: 26.1.2 -> MC_26_1_2_<LOADER>_PATH
 mc_env="${mc_ver//./_}"
 label="${mod_version}"
 

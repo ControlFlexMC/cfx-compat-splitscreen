@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 /**
- * Fabric entry point (MC 26.2).
+ * Fabric entry point (MC 26.1.2).
  *
  * <p>All behavior lives in the conditional mixins driven by {@code SplitscreenMixinPlugin}; this
  * initializer only writes one startup log line so a support log shows the mod loaded and which

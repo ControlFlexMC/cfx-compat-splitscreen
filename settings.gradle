@@ -24,7 +24,7 @@ plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
 }
 
-// 26.2: Fabric and NeoForge are the two loaders on this branch. The Fabric side does not use
+// 26.1.2: Fabric and NeoForge are the two loaders on this branch. The Fabric side does not use
 // Loom — see fabric/build.gradle for why.
 include 'fabric', 'neoforge'
 
