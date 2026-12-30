@@ -5,7 +5,7 @@ package com.ifels.cfx.splitscreen;
  * {@code "1.8.0+1.21.1"} or {@code "1.8.0-beta.2"}.
  *
  * <p>Only the leading numeric {@code major.minor.patch} part is compared; build metadata and
- * pre-release suffixes are ignored, which matches how the target mods version their 1.21.1
+ * pre-release suffixes are ignored, which matches how the target mods version their 1.21.11
  * builds.</p>
  */
 public final class VersionRange {

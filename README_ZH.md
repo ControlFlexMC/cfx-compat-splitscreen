@@ -4,7 +4,7 @@ ControlFlex 的分屏输入兼容附加模组 —— 关闭「失焦后暂停」
 
 [English](README.md)
 
-支持 Minecraft **26.2** 的 **NeoForge** 与 **Fabric**。
+支持 Minecraft **1.21.11** 的 **NeoForge** 与 **Fabric**。
 
 ## 为什么单独做成模组
 
@@ -12,9 +12,7 @@ ControlFlex 的分屏输入兼容附加模组 —— 关闭「失焦后暂停」
 
 ## 已支持的补丁
 
-| 模组 | 测试 / 支持版本 | 放开的判定 |
-|---|---|---|
-| Immersive Aircraft | 26.2，`1.6.0 <= x < 2.0.0`（已用 1.8.0+26.2 验证） | `AircraftInput.strength` / `throttle`、`MouseFlight.tick` / `yawInput` / `pitchInput`：只改其中的 `Minecraft.isWindowActive()` 调用 |
+1.21.11 分支目前尚未登记任何目标模组补丁。框架（按版本窗口管理的 `Patch` / `PatchVariant` 登记表、配置、mixin 插件与 `FocusCompat`）已就绪；新增 1.21.11 目标只需声明 `Patch` 常量与对应 mixin，无需改动加载器或插件代码。
 
 其它逻辑一律不动：`screen != null` 判定、暂停处理、渲染和载具逻辑保持原样。
 
@@ -22,7 +20,7 @@ ControlFlex 的分屏输入兼容附加模组 —— 关闭「失焦后暂停」
 
 * 每个补丁都是针对目标模组类的客户端 mixin，带 `@Pseudo` 与 `require = 0`，目标方法缺失或签名变化时跳过注入而不是崩溃。
 * 补丁按版本窗口拆成 `PatchVariant`：每个变体拥有自己的 mixin 子包、兜底探测资源和 `[min, max)` 版本区间。同一模组因此可以按版本使用不同适配规则（目标类改名也能覆盖），只有版本落在区间内的变体才会应用。
-* `SplitscreenMixinPlugin` 在启动时决定每个补丁是否应用：配置里已开启、目标模组已安装、版本在支持范围内。每个决定都会写日志（`applying …` / `skipping …`）。
+* 新增补丁并登记 mixin 配置后，`SplitscreenMixinPlugin` 会在启动时决定每个补丁是否应用：配置里已开启、目标模组已安装、版本在支持范围内；每个决定都会写日志（`applying …` / `skipping …`）。
 * `FocusCompat` 在运行时计算放开的判定：窗口真正聚焦时永远保持可用；窗口失焦时，只有原版选项 **失焦后暂停** 处于关闭状态才算可用（`options.txt` 中的 `pauseOnLostFocus:false`，游戏内按 F3+P 切换）。默认选项下本模组不改变任何行为。
 * ControlFlex（0.9.1+）在加载器元数据中是强依赖。本模组自身不调用 ControlFlex 的类或 API，只依赖原版「失焦后暂停」选项，因此补丁逻辑与 ControlFlex 内部实现保持解耦。
 
@@ -33,9 +31,7 @@ ControlFlex 的分屏输入兼容附加模组 —— 关闭「失焦后暂停」
 ```json
 {
   "enabled": true,
-  "patches": {
-    "immersive_aircraft": true
-  }
+  "patches": {}
 }
 ```
 
@@ -48,40 +44,34 @@ ControlFlex 的分屏输入兼容附加模组 —— 关闭「失焦后暂停」
 在日志中筛选 `cfx_compat_splitscreen`：
 
 ```
-[cfx_compat_splitscreen] mixin plugin loaded — enabled=true, patches={immersive_aircraft=true}
-[cfx_compat_splitscreen] applying AircraftInputFocusMixin for Immersive Aircraft 1.8.0+26.2 (source=...) -> immersive_aircraft.client.AircraftInput
-[cfx_compat_splitscreen] applying MouseFlightFocusMixin for Immersive Aircraft 1.8.0+26.2 (source=...) -> immersive_aircraft.client.MouseFlight
+[cfx_compat_splitscreen] NeoForge entry ready — config enabled=true, patches={}; patches only activate while Pause on Lost Focus is OFF
 ```
 
-出现 `skipping …` 时，后面的原因会说明是配置关闭、模组未安装还是版本超出范围。
+登记补丁后，命中的会显示 `applying …`；出现 `skipping …` 时，后面的原因会说明是配置关闭、模组未安装还是版本超出范围。
 
 ## 环境要求
 
 | | |
 |---|---|
-| Minecraft | 26.2（仅客户端） |
-| Java | 25 |
-| 加载器 | NeoForge 26.2.0+ / Fabric Loader 0.20.1+ |
+| Minecraft | 1.21.11（仅客户端） |
+| 加载器 | NeoForge 21.11+ / Fabric Loader 0.19.5+ |
 | ControlFlex | 0.9.1+（必需） |
-| Immersive Aircraft | 26.2，1.6.0–1.x（可选；对应补丁才需要） |
 
 ## 局限
 
 * 只修补列出名单中的模组。直接读取 GLFW 状态（`glfwGetKey`）或监听 GLFW 焦点回调的模组覆盖不到；`isWindowActive()` 用于非输入用途的模组也有意不改。
-* Immersive Aircraft 的 `KeyboardHandlerMixin`（Ctrl + 数字换座位）未修补，该热键仍需要窗口处于聚焦状态。
-* 优先推动上游修复。如果 Immersive Aircraft 自行放宽焦点判定，关闭对应补丁即可。
 * 修改配置或增删目标模组后需要重启游戏，mixin 才会重新判定。
 
 ## 项目结构
 
 ```
-common/     共用：配置、判定规则、模组探测、条件加载插件与补丁 mixin
-neoforge/   @Mod 入口、neoforge.mods.toml、pack.mcmeta、NeoForge mixin 配置
+common/     共用：配置、判定规则、模组探测、条件加载插件
+neoforge/   @Mod 入口、neoforge.mods.toml、pack.mcmeta
 fabric/     ClientModInitializer 入口、fabric.mod.json
 tools/      分加载器构建与部署脚本
 ```
 
-不同加载器只有入口、元数据和 mixin 配置不同，补丁代码完全一致。
+不同加载器只有入口与元数据不同，共用代码完全一致。
 
 ## 构建
 
@@ -90,8 +80,8 @@ tools/      分加载器构建与部署脚本
 ./gradlew :fabric:build     # 产物在 fabric/build/libs/
 ./gradlew test              # 共用单测，两个加载器子项目各跑一遍
 
-tools/build-neoforge.sh     # 构建并部署到 $MC_26_2_NEOFORGE_PATH/mods
-tools/build-fabric.sh       # 构建并部署到 $MC_26_2_FABRIC_PATH/mods
+tools/build-neoforge.sh     # 构建并部署到 $MC_1_21_11_NEOFORGE_PATH/mods
+tools/build-fabric.sh       # 构建并部署到 $MC_1_21_11_FABRIC_PATH/mods
 ```
 
-实例环境变量名按 MC 版本推导（`26.2` → `MC_26_2_<LOADER>_PATH`）。`MC_26_2_NEOFORGE_PATH` / `MC_26_2_FABRIC_PATH` 指向实例的 `minecraft` 游戏目录。26.x 的 Fabric 构建不使用 Loom（游戏无混淆），直接下载 Mojang 官方 client jar 编译。`--release` 额外复制到 `$RELEASE_DEPLOY_PATH`；`--clean` 先执行 clean。
+`MC_1_21_11_NEOFORGE_PATH` / `MC_1_21_11_FABRIC_PATH` 指向实例的 `minecraft` 游戏目录。`--release` 额外复制到 `$RELEASE_DEPLOY_PATH`；`--clean` 先执行 clean。

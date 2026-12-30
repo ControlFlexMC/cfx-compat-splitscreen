@@ -21,9 +21,7 @@ import java.util.Map;
  * <pre>{@code
  * {
  *   "enabled": true,
- *   "patches": {
- *     "immersive_aircraft": true
- *   }
+ *   "patches": {}
  * }
  * }</pre>
  *

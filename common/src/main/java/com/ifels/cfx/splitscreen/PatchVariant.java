@@ -11,10 +11,10 @@ import java.util.Objects;
  *
  * <ul>
  *   <li>{@code mixinPackagePrefix} — package prefix that owns the variant's mixin classes, e.g.
- *       {@code com.ifels.cfx.splitscreen.mixin.immersiveaircraft.v1.}. Prefixes must not overlap
+ *       {@code com.ifels.cfx.splitscreen.mixin.example.v1.}. Prefixes must not overlap
  *       with any other variant of the same patch (nor with another patch).</li>
  *   <li>{@code probeResource} — a class/resource path that exists in this version window and is
- *       only used as a last-resort presence probe when neither FabricLoader nor NeoForge's
+ *       only used as a last-resort presence probe when neither FabricLoader nor Forge's
  *       {@code LoadingModList} could be queried. Each variant supplies its own path, so a target
  *       class rename in a newer major version does not break presence detection for that
  *       variant.</li>

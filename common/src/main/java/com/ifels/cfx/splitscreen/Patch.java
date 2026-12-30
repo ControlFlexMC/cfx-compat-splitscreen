@@ -10,27 +10,13 @@ import java.util.List;
  * so the same mod can carry different adaptation rules for different version ranges (including
  * renamed target classes). New patches are added here and wired into
  * {@link SplitscreenMixinPlugin} automatically through {@link #ownerOf(String)}.</p>
+ *
+ * <p>The MC 1.21.11 branch currently ships no target-mod patches, so the constant list is empty.
+ * Future patches are added as new enum constants without touching the plugin or config code.</p>
  */
 public enum Patch {
 
-    /**
-     * Immersive Aircraft 1.21.1 (Fabric + NeoForge).
-     *
-     * <p>v1 window {@code 1.6.0 <= x < 2.0.0}: {@code AircraftInput.strength/throttle} and
-     * {@code MouseFlight} return early whenever {@code Minecraft.isWindowActive()} is false,
-     * before any key state is read.</p>
-     *
-     * <p>Future rules for 2.x go into a second variant with a {@code ...immersiveaircraft.v2.}
-     * mixin sub-package, its own probe resource and its own version window.</p>
-     */
-    IMMERSIVE_AIRCRAFT(
-            "immersive_aircraft",
-            "Immersive Aircraft",
-            List.of(new PatchVariant(
-                    "com.ifels.cfx.splitscreen.mixin.immersiveaircraft.v1.",
-                    "immersive_aircraft/client/AircraftInput.class",
-                    "1.6.0",
-                    "2.0.0")));
+    ;
 
     /** A patch plus the concrete variant that owns a mixin class. */
     public record MixinOwner(Patch patch, PatchVariant variant) {

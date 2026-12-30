@@ -29,9 +29,9 @@ neoForge {
     }
 }
 
-// The patches live in common/ and are loader-agnostic: the config, decision rule and target-mod
-// mixins are identical on both loaders. Only this subproject's entry point, neoforge.mods.toml,
-// pack.mcmeta and NeoForge mixin config are loader-specific.
+// The framework lives in common/ and is loader-agnostic: the config, decision rule and mod
+// lookup are identical on both loaders. Only this subproject's entry point, neoforge.mods.toml
+// and pack.mcmeta are loader-specific.
 sourceSets {
     main {
         java.srcDir(rootProject.file('common/src/main/java'))
@@ -72,7 +72,7 @@ tasks.named('test', Test).configure {
 
 processResources {
     // Only this loader's own metadata is expanded; common/ resources are copied verbatim so
-    // both jars carry identical mixin configs (minus the loader-specific plugin keys).
+    // both jars carry identical resources.
     def expandProps = [
         'mod_id'                              : mod_id,
         'mod_name'                            : mod_name,
@@ -88,8 +88,6 @@ processResources {
         'java_version'                        : java_version,
         'controlflex_mod_id'                  : controlflex_mod_id,
         'controlflex_version_range_neoforge'  : controlflex_version_range_neoforge,
-        'immersive_aircraft_mod_id'           : immersive_aircraft_mod_id,
-        'immersive_aircraft_version_range_neoforge': immersive_aircraft_version_range_neoforge,
     ]
 
     filesMatching(['pack.mcmeta', 'META-INF/neoforge.mods.toml']) {

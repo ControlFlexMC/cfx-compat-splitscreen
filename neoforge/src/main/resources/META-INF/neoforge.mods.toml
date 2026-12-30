@@ -10,34 +10,24 @@ authors = "${mod_authors}"
 description = '''${mod_description}'''
 displayTest = "IGNORE_ALL_VERSION"
 
-# Client-only mixins: conditional focus-gate patches, applied by SplitscreenMixinPlugin.
-[[mixins]]
-config = "cfx-compat-splitscreen.neoforge.mixins.json"
-
 [[dependencies.${mod_id}]]
 modId = "neoforge"
-type = "required"
+mandatory = true
 versionRange = "${neoforge_version_range}"
 ordering = "NONE"
 side = "CLIENT"
 
 [[dependencies.${mod_id}]]
 modId = "minecraft"
-type = "required"
+mandatory = true
 versionRange = "${minecraft_version_range}"
 ordering = "NONE"
 side = "CLIENT"
 
 [[dependencies.${mod_id}]]
 modId = "${controlflex_mod_id}"
-type = "required"
+mandatory = true
 versionRange = "${controlflex_version_range_neoforge}"
 ordering = "AFTER"
 side = "CLIENT"
 
-[[dependencies.${mod_id}]]
-modId = "${immersive_aircraft_mod_id}"
-type = "optional"
-versionRange = "${immersive_aircraft_version_range_neoforge}"
-ordering = "AFTER"
-side = "CLIENT"
